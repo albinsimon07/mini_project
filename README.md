@@ -48,26 +48,46 @@ Getting answers out of a SQL database usually means writing long, complex querie
 | --- | --- |
 | Frontend | React + Vite |
 | Backend | FastAPI (Python) |
-| Database | SQL database |
+| Orchestration | LangGraph (state machine with pause/resume for clarifications and confirmations) |
+| LLM | Claude (`claude-opus-5-5`) via the official Anthropic SDK, structured outputs |
+| Databases | SQLAlchemy 2 — SQLite, PostgreSQL, MySQL, MariaDB, SQL Server, Oracle |
+| SQL safety | sqlglot (dialect-aware parsing of every generated statement) |
 
 ---
 
-## Project structure
+## Backend workflow (LangGraph)
 
 ```
-mini_project/
-├── backend/
-│   ├── main.py            # FastAPI app (entry point)
-│   ├── requirements.txt   # Python dependencies
-│   └── .gitignore
-├── frontend/
-│   ├── src/               # React source code
-│   ├── public/
-│   ├── index.html
-│   ├── package.json
-│   └── vite.config.js
-└── README.md
+question -> guard_input -> assess_clarity --unclear--> ask_user (pause) --answer--+
+                                 |                                                |
+                                 +<-----------------------------------------------+
+                               clear
+                                 v
+            generate_sql -> validate_sql --write--> confirm_write (pause) --> execute_sql
+                 ^                |                                              |
+                 |              read ------------------------------------------->|
+                 +---- repair on parse/database error (max 3 attempts) ----------+
 ```
+
+1. **Input guard** – rejects clearly destructive or prompt-injection requests before any LLM call.
+2. **Clarity engine** – the LLM checks the request against the schema. If it can be read in
+   materially different ways, the API returns `needs_clarification` with up to 3 specific questions.
+   Answers are folded into a standalone `resolved_question`. After 3 rounds it proceeds with stated assumptions.
+3. **SQL generation** – one statement in the connected database's dialect.
+4. **SQL guard** – parses the SQL and enforces the rules below. Malformed SQL is sent back for repair.
+5. **Confirmation** – any INSERT/UPDATE/DELETE pauses with `needs_confirmation` and runs only after approval.
+6. **Execution** – reads run in a transaction that is always rolled back; writes are rolled back if they
+   touch more than `MAX_AFFECTED_ROWS` rows (default 50).
+
+### Safety rules
+
+| Allowed | Rejected |
+| --- | --- |
+| `SELECT` (joins, CTEs, unions) | `DROP`, `TRUNCATE`, `ALTER`, `CREATE`, `GRANT`/`REVOKE`, `MERGE`, `SELECT INTO` |
+| `INSERT` (after confirmation) | `UPDATE`/`DELETE` without `WHERE`, or with a `WHERE` that filters on no column (`WHERE 1=1`) |
+| `UPDATE`/`DELETE` of specific rows (after confirmation) | multiple statements, data-modifying CTEs, `pg_sleep`, `xp_cmdshell`, `LOAD_FILE`, ... |
+
+Set `ALLOW_WRITES=false` to make the backend read-only.
 
 ---
 
@@ -86,20 +106,25 @@ cd backend
 
 # create and activate a virtual environment
 python -m venv venv
-venv\Scripts\activate        # Windows
+venv\Scriptsctivate        # Windows
 # source venv/bin/activate   # macOS / Linux
 
-# install dependencies
 pip install -r requirements.txt
 
-# start the server
+# configure the LLM key
+copy .env.example .env       # Windows  (cp on macOS / Linux)
+# then set ANTHROPIC_API_KEY in .env  (or run `ant auth login`)
+
+# optional: create a sample SQLite database (backend/sample.db)
+python scripts/create_sample_db.py
+
 uvicorn main:app --reload
 ```
 
-The backend runs at **http://127.0.0.1:8000**.
+The backend runs at **http://127.0.0.1:8000**, interactive docs at **http://127.0.0.1:8000/docs**.
+Without an API key everything except `/api/query` works; that endpoint returns `503 llm_not_configured`.
 
-- Health check: http://127.0.0.1:8000/health → `{"status": "ok"}`
-- Interactive API docs: http://127.0.0.1:8000/docs
+Run the tests (no API key needed, the LLM is faked): `python -m pytest`
 
 ### 2. Frontend (React)
 
@@ -117,9 +142,34 @@ The frontend runs at the URL Vite prints (by default **http://localhost:5173**).
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| `GET` | `/health` | Checks that the backend is running |
+| `GET` | `/health` | Backend is running |
+| `GET` | `/api/databases/supported` | Supported database types and whether each driver is installed |
+| `POST` | `/api/connections` | Connect a database: `{"url": "..."}` or `{"dialect", "host", "port", "username", "password", "database"}` |
+| `GET` | `/api/connections` | List connections (passwords hidden) |
+| `GET` | `/api/connections/{id}/schema` | Tables, columns, keys (`?refresh=true` to re-read) |
+| `DELETE` | `/api/connections/{id}` | Disconnect |
+| `POST` | `/api/query` | `{"connection_id", "question"}` – ask in plain English |
+| `POST` | `/api/query/{session_id}/clarify` | `{"answer"}` – answer the clarifying questions |
+| `POST` | `/api/query/{session_id}/confirm` | `{"approve": true/false}` – approve or cancel a data change |
+| `GET` | `/api/query/{session_id}` | Current state of a query session |
 
-More endpoints (natural-language query → SQL → results) will be added as the project grows.
+Every query response has a `status`: `needs_clarification`, `needs_confirmation`, `completed`,
+`rejected`, `cancelled` or `error`, plus a human-readable `message`.
+
+**Connection URL examples**
+
+| Database | URL |
+| --- | --- |
+| SQLite | `sqlite:///C:/path/to/shop.db` |
+| PostgreSQL | `postgresql://user:pass@localhost:5432/shop` |
+| MySQL | `mysql://user:pass@localhost:3306/shop` |
+| MariaDB | `mariadb://user:pass@localhost:3306/shop` |
+| SQL Server | `mssql://user:pass@localhost:1433/shop` |
+| Oracle | `oracle://user:pass@localhost:1521/?service_name=XEPDB1` |
+
+Anything else (e.g. MongoDB) returns `400 database_not_supported`; a supported database whose driver
+is missing returns `400 driver_not_installed` with the `pip install` command; a failed login or
+unreachable host returns `400 database_connection_failed`.
 
 ---
 
@@ -138,7 +188,8 @@ Because the system runs AI-generated SQL against a real database:
 
 - [x] FastAPI backend with health endpoint
 - [x] React frontend scaffold
-- [ ] Database connection
-- [ ] Natural language → SQL generation
-- [ ] Safe SQL execution and result retrieval
+- [x] Database connection (SQLite, PostgreSQL, MySQL, MariaDB, SQL Server, Oracle)
+- [x] Natural language → SQL generation (LangGraph + Claude)
+- [x] Clarity engine with follow-up questions
+- [x] Safe SQL execution and result retrieval
 - [ ] Frontend UI for asking questions and viewing results

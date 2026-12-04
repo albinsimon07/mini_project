@@ -1,2 +1,23 @@
-fastapi
-uvicorn[standard]
+# --- Web API ---
+fastapi>=0.165
+uvicorn[standard]>=0.38
+pydantic>=2.11
+pydantic-settings>=2.16
+
+# --- LLM + orchestration ---
+anthropic>=2.17
+langgraph>=1.2
+
+# --- Databases ---
+sqlalchemy>=2.1
+sqlglot>=30.0
+
+# Database drivers (SQLite is built into Python)
+psycopg[binary]>=3.3      # PostgreSQL
+pymysql>=1.2              # MySQL / MariaDB
+pymssql>=2.4              # Microsoft SQL Server
+oracledb>=3.0             # Oracle (thin mode, no Oracle client needed)
+
+# --- Dev / tests ---
+pytest>=8.0
+httpx>=0.28

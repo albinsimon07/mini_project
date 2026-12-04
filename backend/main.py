@@ -1,8 +1,5 @@
-from fastapi import FastAPI
+"""Entry point: `uvicorn main:app --reload` (run from the backend folder)."""
 
-app = FastAPI()
+from app.main import create_app
 
-
-@app.get("/health")
-def health():
-    return {"status": "ok"}
+app = create_app()
