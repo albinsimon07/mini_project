@@ -26,6 +26,11 @@ class Settings(BaseSettings):
     max_sql_attempts: int = 3           # generate -> validate/execute -> repair loop
     allow_writes: bool = True           # INSERT / targeted UPDATE / DELETE (always confirmed first)
 
+    # --- Connection security ---
+    # Connections (and the passwords inside them) live only in memory and are never
+    # written to disk. An unused connection is dropped after this many minutes.
+    connection_idle_minutes: int = 30
+
 
 @lru_cache
 def get_settings() -> Settings:

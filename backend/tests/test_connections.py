@@ -40,3 +40,50 @@ def test_connection_failure_is_reported_without_password(client):
 def test_delete_connection(client, connection_id):
     assert client.delete(f"/api/connections/{connection_id}").status_code == 204
     assert client.get(f"/api/connections/{connection_id}/schema").status_code == 404
+
+
+def test_mysql_requires_password(client):
+    for body in (
+        {"dialect": "mysql", "host": "127.0.0.1", "port": 1, "username": "root", "database": "x"},
+        {"url": "mysql://root@127.0.0.1:1/x"},
+        {"url": "mariadb://root@127.0.0.1:1/x"},
+    ):
+        resp = client.post("/api/connections", json=body)
+        assert resp.status_code == 400
+        assert resp.json()["error"]["code"] == "password_required"
+
+
+def test_supported_databases_flag_password(client):
+    flags = {d["dialect"]: d["requires_password"] for d in client.get("/api/databases/supported").json()}
+    assert flags["mysql"] and flags["mariadb"]
+    assert not flags["sqlite"] and not flags["postgresql"]
+
+
+def test_idle_connections_are_dropped(sample_db):
+    import time
+
+    from app.core.errors import ConnectionNotFoundError
+    from app.db.manager import ConnectionManager
+
+    mgr = ConnectionManager(idle_timeout=60)
+    conn = mgr.connect(sample_db)
+    assert mgr.get(conn.id) is conn
+    conn.last_used = time.monotonic() - 61  # pretend it sat unused past the timeout
+    assert mgr.purge_idle() == 1
+    assert mgr.all() == []
+    try:
+        mgr.get(conn.id)
+        raise AssertionError("expected ConnectionNotFoundError")
+    except ConnectionNotFoundError as exc:
+        assert "connect again" in exc.message
+
+
+def test_release_connections_beacon(client, connection_id):
+    # sendBeacon posts text/plain; unknown ids are ignored.
+    resp = client.post(
+        "/api/connections/release",
+        content=f'{{"ids": ["{connection_id}", "nope"]}}',
+        headers={"Content-Type": "text/plain;charset=UTF-8"},
+    )
+    assert resp.status_code == 204
+    assert client.get(f"/api/connections/{connection_id}/schema").status_code == 404

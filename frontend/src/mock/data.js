@@ -97,8 +97,8 @@ export const sampleSchema = [
 export const supportedDatabases = [
   { dialect: 'sqlite', label: 'SQLite', driver: 'pysqlite', installed: true, install_hint: null },
   { dialect: 'postgresql', label: 'PostgreSQL', driver: 'psycopg', installed: true, install_hint: 'pip install psycopg[binary]' },
-  { dialect: 'mysql', label: 'MySQL', driver: 'pymysql', installed: true, install_hint: 'pip install pymysql' },
-  { dialect: 'mariadb', label: 'MariaDB', driver: 'pymysql', installed: true, install_hint: 'pip install pymysql' },
+  { dialect: 'mysql', label: 'MySQL', driver: 'pymysql', installed: true, install_hint: 'pip install pymysql', requires_password: true },
+  { dialect: 'mariadb', label: 'MariaDB', driver: 'pymysql', installed: true, install_hint: 'pip install pymysql', requires_password: true },
   { dialect: 'mssql', label: 'Microsoft SQL Server', driver: 'pymssql', installed: true, install_hint: 'pip install pymssql' },
   { dialect: 'oracle', label: 'Oracle', driver: 'oracledb', installed: true, install_hint: 'pip install oracledb' },
 ]

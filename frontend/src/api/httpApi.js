@@ -35,6 +35,15 @@ export const createConnection = (body) => request('/api/connections', { method: 
 export const getSchema = (id) => request(`/api/connections/${id}/schema`)
 export const deleteConnection = (id) => request(`/api/connections/${id}`, { method: 'DELETE' })
 
+/** Close connections while the page unloads. sendBeacon survives tab close; text/plain avoids a CORS preflight. */
+export function releaseConnections(ids) {
+  if (!ids.length) return
+  const body = JSON.stringify({ ids })
+  if (!navigator.sendBeacon?.(`${BASE_URL}/api/connections/release`, body)) {
+    fetch(`${BASE_URL}/api/connections/release`, { method: 'POST', body, keepalive: true }).catch(() => {})
+  }
+}
+
 export const ask = (connectionId, question) =>
   request('/api/query', { method: 'POST', body: { connection_id: connectionId, question } })
 export const clarify = (sessionId, answer) =>

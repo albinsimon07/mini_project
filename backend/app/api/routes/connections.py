@@ -1,6 +1,8 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+import json
+
+from fastapi import APIRouter, Depends, Request, status
 
 from app.api.deps import get_connections
 from app.db.dialects import driver_status
@@ -49,3 +51,15 @@ def get_schema(connection_id: str, connections: Connections, refresh: bool = Fal
 @router.delete("/connections/{connection_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_connection(connection_id: str, connections: Connections):
     connections.remove(connection_id)
+
+
+@router.post("/connections/release", status_code=status.HTTP_204_NO_CONTENT)
+async def release_connections(request: Request, connections: Connections):
+    """Close several connections at once. The UI calls this with navigator.sendBeacon when
+    its tab closes, so the body arrives as text/plain JSON: {"ids": ["...", ...]}."""
+    try:
+        ids = json.loads(await request.body() or b"{}").get("ids", [])
+    except (ValueError, AttributeError):
+        ids = []
+    for connection_id in ids if isinstance(ids, list) else []:
+        connections.discard(str(connection_id))

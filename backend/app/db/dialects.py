@@ -36,6 +36,9 @@ SUPPORTED_DIALECTS: dict[str, DialectInfo] = {
     "oracle": DialectInfo("oracle", "Oracle", "oracledb", "oracledb", "oracledb", "oracle", 1521),
 }
 
+# Databases that must be given a password to connect (the UI asks for it).
+PASSWORD_REQUIRED = {"mysql", "mariadb"}
+
 # Friendly aliases people type instead of the SQLAlchemy backend name.
 ALIASES = {
     "postgres": "postgresql",
@@ -129,6 +132,7 @@ def driver_status() -> list[dict]:
             "driver": d.default_driver,
             "installed": importlib.util.find_spec(d.driver_module.split(".")[0]) is not None,
             "install_hint": None if d.pip_package == "(built in)" else f"pip install {d.pip_package}",
+            "requires_password": d.name in PASSWORD_REQUIRED,
         }
         for d in SUPPORTED_DIALECTS.values()
     ]

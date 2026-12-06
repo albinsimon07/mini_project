@@ -31,6 +31,11 @@ class DatabaseConnectionError(AppError):
     code = "database_connection_failed"
 
 
+class PasswordRequiredError(AppError):
+    status_code = 400
+    code = "password_required"
+
+
 class ConnectionNotFoundError(AppError):
     status_code = 404
     code = "connection_not_found"

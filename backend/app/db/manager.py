@@ -1,6 +1,7 @@
 """Keeps track of the databases the user has connected, and reads their schema."""
 
 import threading
+import time
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -10,8 +11,8 @@ from sqlalchemy.engine import URL, Engine
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.pool import StaticPool
 
-from app.core.errors import ConnectionNotFoundError, DatabaseConnectionError
-from app.db.dialects import DialectInfo, resolve_url
+from app.core.errors import ConnectionNotFoundError, DatabaseConnectionError, PasswordRequiredError
+from app.db.dialects import PASSWORD_REQUIRED, DialectInfo, resolve_url
 
 
 @dataclass
@@ -22,6 +23,7 @@ class DatabaseConnection:
     dialect: DialectInfo
     engine: Engine
     created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    last_used: float = field(default_factory=time.monotonic)
     _schema_text: str | None = None
 
     @property
@@ -45,12 +47,21 @@ def _friendly_connect_error(exc: Exception) -> str:
 
 
 class ConnectionManager:
-    def __init__(self) -> None:
+    """Connections live only in memory: passwords are never written to disk.
+
+    A connection is dropped (engine disposed, credentials released) when the user
+    disconnects, when the server stops, or after `idle_timeout` seconds unused.
+    """
+
+    def __init__(self, idle_timeout: float | None = None) -> None:
         self._connections: dict[str, DatabaseConnection] = {}
         self._lock = threading.Lock()
+        self._idle_timeout = idle_timeout if idle_timeout and idle_timeout > 0 else None
 
     def connect(self, url: str | URL, name: str | None = None) -> DatabaseConnection:
         parsed, dialect = resolve_url(url)
+        if dialect.name in PASSWORD_REQUIRED and not parsed.password:
+            raise PasswordRequiredError(f"A password is required to connect to {dialect.label}.")
         engine = _build_engine(parsed, dialect)
         try:
             with engine.connect() as conn:
@@ -73,13 +84,32 @@ class ConnectionManager:
         return conn_obj
 
     def get(self, connection_id: str) -> DatabaseConnection:
+        self.purge_idle()
         conn = self._connections.get(connection_id)
         if conn is None:
-            raise ConnectionNotFoundError(f"No database connection with id '{connection_id}'.")
+            raise ConnectionNotFoundError(
+                f"No database connection with id '{connection_id}'. "
+                "It may have been closed after being idle; please connect again."
+            )
+        conn.last_used = time.monotonic()
         return conn
 
     def all(self) -> list[DatabaseConnection]:
+        self.purge_idle()
         return list(self._connections.values())
+
+    def purge_idle(self) -> int:
+        """Drop connections unused for longer than the idle timeout. Returns how many."""
+        if self._idle_timeout is None:
+            return 0
+        cutoff = time.monotonic() - self._idle_timeout
+        with self._lock:
+            stale = [c for c in self._connections.values() if c.last_used < cutoff]
+            for c in stale:
+                del self._connections[c.id]
+        for c in stale:
+            c.engine.dispose()
+        return len(stale)
 
     def remove(self, connection_id: str) -> None:
         with self._lock:
@@ -87,6 +117,13 @@ class ConnectionManager:
         if conn is None:
             raise ConnectionNotFoundError(f"No database connection with id '{connection_id}'.")
         conn.engine.dispose()
+
+    def discard(self, connection_id: str) -> None:
+        """Like remove(), but a no-op if the connection is already gone."""
+        with self._lock:
+            conn = self._connections.pop(connection_id, None)
+        if conn is not None:
+            conn.engine.dispose()
 
     def close_all(self) -> None:
         with self._lock:

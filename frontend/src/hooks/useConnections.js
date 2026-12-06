@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../api/client'
 
 /** Database connections, the selected one, and its schema. */
@@ -9,6 +9,9 @@ export function useConnections() {
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(null)
   const [schemas, setSchemas] = useState({}) // id -> {tables} | {error}
+  // Connections opened in this tab. They hold credentials on the server, so they are
+  // closed when the tab closes (the server also drops them after being idle).
+  const openedHere = useRef(new Set())
 
   // Fall back to the first connection when nothing (or a removed one) is chosen.
   const selectedId = connections.some((c) => c.id === chosenId) ? chosenId : (connections[0]?.id ?? null)
@@ -28,6 +31,28 @@ export function useConnections() {
     }
   }, [])
 
+  useEffect(() => {
+    const release = () => api.releaseConnections([...openedHere.current])
+    // When the user comes back to the tab, drop connections the server closed while idle.
+    const refresh = () => {
+      if (document.visibilityState !== 'visible') return
+      api
+        .listConnections()
+        .then((conns) => {
+          setConnections(conns)
+          const alive = new Set(conns.map((c) => c.id))
+          openedHere.current.forEach((id) => alive.has(id) || openedHere.current.delete(id))
+        })
+        .catch(() => {})
+    }
+    window.addEventListener('pagehide', release)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      window.removeEventListener('pagehide', release)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [])
+
   // Load the schema the first time a connection is selected.
   useEffect(() => {
     if (!selectedId || schemas[selectedId]) return undefined
@@ -43,6 +68,7 @@ export function useConnections() {
 
   const addConnection = useCallback(async (body) => {
     const conn = await api.createConnection(body)
+    openedHere.current.add(conn.id)
     setConnections((prev) => [...prev, conn])
     setChosenId(conn.id)
     return conn
@@ -50,6 +76,7 @@ export function useConnections() {
 
   const removeConnection = useCallback(async (id) => {
     await api.deleteConnection(id)
+    openedHere.current.delete(id)
     setConnections((prev) => prev.filter((c) => c.id !== id))
     setSchemas((prev) => {
       const next = { ...prev }

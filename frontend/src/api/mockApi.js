@@ -86,6 +86,9 @@ export async function createConnection(body) {
       { code: 'database_not_supported', status: 400, details: { requested: target.backend } },
     )
   }
+  if (info.requires_password && !target.password) {
+    throw new ApiError(`A password is required to connect to ${info.label}.`, { code: 'password_required', status: 400 })
+  }
   if (target.driver && target.driver !== info.driver) {
     throw new ApiError(
       `${info.label} is supported, but its driver '${target.driver}' is not installed. Install it with: pip install ${target.driver}`,
@@ -123,6 +126,9 @@ export async function getSchema(id) {
   requireConnection(id)
   return { connection_id: id, tables: structuredClone(seed.sampleSchema) }
 }
+
+/** Tab-close cleanup. Mock connections are demo data, so they are kept. */
+export function releaseConnections() {}
 
 export async function deleteConnection(id) {
   await sleep(250)

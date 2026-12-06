@@ -80,3 +80,4 @@ class SupportedDatabase(BaseModel):
     driver: str
     installed: bool
     install_hint: str | None
+    requires_password: bool = False

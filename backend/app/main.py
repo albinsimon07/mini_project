@@ -1,5 +1,7 @@
 """FastAPI application factory."""
 
+import asyncio
+import contextlib
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -19,12 +21,24 @@ def create_app(settings: Settings | None = None, llm: LLMService | None = None) 
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        yield
-        app.state.connections.close_all()
+        async def sweep_idle():
+            # Release idle connections (and their passwords) even when no requests come in.
+            while True:
+                await asyncio.sleep(60)
+                app.state.connections.purge_idle()
+
+        sweeper = asyncio.create_task(sweep_idle())
+        try:
+            yield
+        finally:
+            sweeper.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await sweeper
+            app.state.connections.close_all()
 
     app = FastAPI(title=settings.app_name, version="1.0.0", lifespan=lifespan)
 
-    connection_manager = ConnectionManager()
+    connection_manager = ConnectionManager(idle_timeout=settings.connection_idle_minutes * 60)
     graph = build_graph(llm or GeminiLLMService(settings), connection_manager, settings)
     app.state.settings = settings
     app.state.connections = connection_manager
