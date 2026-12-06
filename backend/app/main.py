@@ -10,7 +10,7 @@ from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.db.manager import ConnectionManager
 from app.graph.builder import build_graph
-from app.llm.service import AnthropicLLMService, LLMService
+from app.llm.service import GeminiLLMService, LLMService
 from app.services.query_service import QueryService
 
 
@@ -25,7 +25,7 @@ def create_app(settings: Settings | None = None, llm: LLMService | None = None) 
     app = FastAPI(title=settings.app_name, version="1.0.0", lifespan=lifespan)
 
     connection_manager = ConnectionManager()
-    graph = build_graph(llm or AnthropicLLMService(settings), connection_manager, settings)
+    graph = build_graph(llm or GeminiLLMService(settings), connection_manager, settings)
     app.state.settings = settings
     app.state.connections = connection_manager
     app.state.query_service = QueryService(graph, connection_manager)

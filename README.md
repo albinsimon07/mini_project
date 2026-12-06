@@ -136,6 +136,39 @@ npm run dev
 
 The frontend runs at the URL Vite prints (by default **http://localhost:5173**).
 
+- `http://localhost:5173/` – landing page
+- `http://localhost:5173/#/app` – the workspace (connections, schema explorer, chat)
+
+**Mock mode (default).** The UI runs on built-in demo data (`src/api/mockApi.js`) and does not need the
+backend. The mock returns exactly the backend's response shapes, so every state can be tried:
+answers with tables/charts, clarifying questions, write confirmations, rejections, and connection
+errors (use the demo URLs in the *New connection* dialog).
+
+**Use the real backend.** Create `frontend/.env`:
+
+```bash
+VITE_USE_MOCK=false
+VITE_API_URL=http://127.0.0.1:8000
+```
+
+and restart `npm run dev`. No component code changes are needed.
+
+**Frontend structure**
+
+```
+frontend/src/
+├── api/          # client.js (mock/real switch), httpApi.js, mockApi.js, errors.js
+├── mock/         # demo database, schema and example questions
+├── hooks/        # useConnections, useChat, useHashRoute
+├── components/
+│   ├── ui/        # Button, Icon, Logo, Reveal, SqlCode
+│   ├── landing/   # Navbar, Hero, HeroDemo, sections
+│   └── workspace/ # Sidebar, ChatPanel, AssistantMessage, ResultView, SqlBlock, ConnectDialog
+├── pages/        # LandingPage, WorkspacePage
+├── styles/       # tokens, base, ui, landing, workspace
+└── lib/          # SQL highlighting, CSV export, formatting
+```
+
 ---
 
 ## API
@@ -192,4 +225,5 @@ Because the system runs AI-generated SQL against a real database:
 - [x] Natural language → SQL generation (LangGraph + Claude)
 - [x] Clarity engine with follow-up questions
 - [x] Safe SQL execution and result retrieval
-- [ ] Frontend UI for asking questions and viewing results
+- [x] Frontend UI for asking questions and viewing results (running on mock data)
+- [ ] Connect the frontend to the backend (`VITE_USE_MOCK=false`)

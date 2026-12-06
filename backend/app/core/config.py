@@ -13,10 +13,9 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
     # --- LLM ---
-    # The Anthropic SDK reads ANTHROPIC_API_KEY itself; it is declared here only so
-    # it can live in the .env file. Leave it empty until you have a key.
-    anthropic_api_key: str | None = None
-    llm_model: str = "claude-opus-5-5"
+    # Google Gemini API key (GEMINI_API_KEY in .env). Get one at https://aistudio.google.com/apikey
+    gemini_api_key: str | None = None
+    llm_model: str = "gemini-3.5-flash-lite"
     llm_effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium"
     llm_max_tokens: int = 16000
 

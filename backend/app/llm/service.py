@@ -2,7 +2,9 @@
 
 from typing import Protocol, TypeVar
 
-import anthropic
+from google import genai
+from google.genai import errors as genai_errors
+from google.genai import types as genai_types
 from pydantic import BaseModel
 
 from app.core.config import Settings
@@ -13,8 +15,8 @@ from app.llm.schemas import ClarityAssessment, SQLDraft
 T = TypeVar("T", bound=BaseModel)
 
 _NOT_CONFIGURED = (
-    "The LLM is not configured. Set ANTHROPIC_API_KEY in backend/.env "
-    "(or run `ant auth login`) and restart the server."
+    "The LLM is not configured. Set GEMINI_API_KEY in backend/.env "
+    "and restart the server."
 )
 
 
@@ -28,56 +30,66 @@ class LLMService(Protocol):
     ) -> SQLDraft: ...
 
 
-class AnthropicLLMService:
-    """Claude via the official Anthropic SDK, with schema-validated structured outputs."""
+class GeminiLLMService:
+    """Google Gemini via the official google-genai SDK, with schema-validated structured outputs."""
 
     def __init__(self, settings: Settings):
         self._settings = settings
-        self._client: anthropic.Anthropic | None = None
+        self._client: genai.Client | None = None
 
     @property
-    def client(self) -> anthropic.Anthropic:
+    def client(self) -> genai.Client:
         if self._client is None:
-            # With no explicit key the SDK uses ANTHROPIC_API_KEY or an `ant auth login` profile.
-            key = self._settings.anthropic_api_key or None
-            self._client = anthropic.Anthropic(api_key=key) if key else anthropic.Anthropic()
+            key = self._settings.gemini_api_key or None
+            if not key:
+                raise LLMNotConfiguredError(_NOT_CONFIGURED)
+            self._client = genai.Client(api_key=key)
         return self._client
 
     def _call(self, *, system: str, schema: str, messages: list[dict], output: type[T]) -> T:
-        try:
-            response = self.client.messages.parse(
-                model=self._settings.llm_model,
-                max_tokens=self._settings.llm_max_tokens,
-                system=[
-                    {"type": "text", "text": system},
-                    # The schema is identical across a session's calls, so cache it.
-                    {"type": "text", "text": schema, "cache_control": {"type": "ephemeral"}},
-                ],
-                messages=messages,
-                output_format=output,
-                output_config={"effort": self._settings.llm_effort},
+        # Gemini uses "model" where Anthropic/OpenAI use "assistant".
+        contents = [
+            genai_types.Content(
+                role="model" if m["role"] == "assistant" else "user",
+                parts=[genai_types.Part(text=m["content"])],
             )
-        except (anthropic.CredentialsError, anthropic.AuthenticationError) as exc:
-            raise LLMNotConfiguredError(_NOT_CONFIGURED) from exc
-        except TypeError as exc:
-            # The SDK raises TypeError when it finds no credentials at all.
-            if "authentication method" in str(exc):
+            for m in messages
+        ]
+        try:
+            response = self.client.models.generate_content(
+                model=self._settings.llm_model,
+                contents=contents,
+                config=genai_types.GenerateContentConfig(
+                    system_instruction=f"{system}\n\n{schema}",
+                    max_output_tokens=self._settings.llm_max_tokens,
+                    response_mime_type="application/json",
+                    response_schema=output,
+                ),
+            )
+        except genai_errors.ClientError as exc:
+            # An invalid key comes back as 400 "API key not valid".
+            if exc.code == 401 or "API key" in str(exc.message or ""):
                 raise LLMNotConfiguredError(_NOT_CONFIGURED) from exc
-            raise
-        except anthropic.PermissionDeniedError as exc:
-            raise LLMError(f"The API key does not have access to model '{self._settings.llm_model}'.") from exc
-        except anthropic.RateLimitError as exc:
-            raise LLMError("The LLM is rate limited right now. Please try again shortly.") from exc
-        except anthropic.APIStatusError as exc:
-            raise LLMError(f"LLM request failed ({exc.status_code}): {exc.message}") from exc
-        except anthropic.APIConnectionError as exc:
+            if exc.code == 403:
+                raise LLMError(
+                    f"The API key does not have access to model '{self._settings.llm_model}'."
+                ) from exc
+            if exc.code == 429:
+                raise LLMError("The LLM is rate limited right now. Please try again shortly.") from exc
+            raise LLMError(f"LLM request failed ({exc.code}): {exc.message}") from exc
+        except genai_errors.APIError as exc:
+            raise LLMError(f"LLM request failed ({exc.code}): {exc.message}") from exc
+        except OSError as exc:
             raise LLMError("Could not reach the LLM API. Check your internet connection.") from exc
 
-        if response.stop_reason == "refusal":
+        candidate = response.candidates[0] if response.candidates else None
+        finish = str(getattr(candidate, "finish_reason", "") or "")
+        if candidate is None or "SAFETY" in finish or "PROHIBITED" in finish or "BLOCKLIST" in finish:
             raise LLMError("The model declined this request.")
-        if response.stop_reason == "max_tokens" or response.parsed_output is None:
+        parsed = response.parsed
+        if "MAX_TOKENS" in finish or parsed is None:
             raise LLMError("The model returned an incomplete answer. Please try again.")
-        return response.parsed_output
+        return parsed
 
     def assess_clarity(
         self, *, conversation: list[dict], schema_text: str, dialect_label: str, must_decide: bool
