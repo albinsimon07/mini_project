@@ -2,34 +2,43 @@ import { useEffect, useRef } from 'react'
 import { suggestions } from '../../mock/data'
 import AssistantMessage from './AssistantMessage'
 
-const KIND_BADGE = {
-  completed: ['badge--success', 'answer'],
-  clarify: ['badge--amber', 'asks back'],
-  confirm: ['badge--sky', 'confirm'],
-  rejected: ['badge--danger', 'blocked'],
+const KIND_LABEL = {
+  completed: ['ok', 'Answer'],
+  clarify: ['warn', 'Asks back'],
+  confirm: ['info', 'Confirm'],
+  rejected: ['danger', 'Blocked'],
 }
 
 function EmptyState({ connection, onPick, disabled }) {
   return (
     <div className="empty">
-      <h2>What do you want to know?</h2>
-      <p>
-        Ask about <strong>{connection?.name ?? 'your database'}</strong> in plain English. Select an example below or
-        type your own question.
-      </p>
-      <div className="suggestions">
+      <div className="empty__head">
+        <span className="empty__eyebrow">{connection ? `${connection.name} · ${connection.dialect_label}` : 'No database connected'}</span>
+        <h2>Ask a question about your data</h2>
+        <p>
+          {connection
+            ? 'Write it in plain English. The generated SQL is shown before results, and any change to data waits for your approval.'
+            : 'Connect a database from the panel on the left to start asking questions.'}
+        </p>
+      </div>
+      <div className="suggestions" role="list" aria-label="Example questions">
+        <div className="suggestions__head" aria-hidden="true">
+          <span>Example</span>
+          <span>Behaviour</span>
+        </div>
         {suggestions.map((s) => {
-          const [cls, label] = KIND_BADGE[s.kind]
+          const [tone, label] = KIND_LABEL[s.kind]
           return (
             <button
               key={s.label}
               type="button"
+              role="listitem"
               className="suggestion"
               disabled={disabled}
               onClick={() => onPick(s.question)}
             >
               <span className="suggestion__text">{s.question}</span>
-              <span className={`badge ${cls}`}>{label}</span>
+              <span className={`suggestion__kind suggestion__kind--${tone}`}>{label}</span>
             </button>
           )
         })}
@@ -70,11 +79,24 @@ function Composer({ value, onChange, onSubmit, disabled, busy }) {
           }}
         />
         <button type="submit" className="composer__send" disabled={disabled || busy || !value.trim()}>
-          {busy ? <span className="spinner" /> : 'Run query'}
+          {busy ? (
+            <>
+              <span className="spinner" aria-hidden="true" />
+              Running
+            </>
+          ) : (
+            <>
+              Run
+              <kbd aria-hidden="true">↵</kbd>
+            </>
+          )}
         </button>
       </div>
       <p className="composer__hint">
-        <kbd>Enter</kbd> to send · <kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line · write operations always require confirmation
+        <span>
+          <kbd>Enter</kbd> run · <kbd>Shift</kbd> <kbd>Enter</kbd> new line
+        </span>
+        <span className="composer__count">{value.length} / 2000</span>
       </p>
     </form>
   )
@@ -103,6 +125,9 @@ export default function ChatPanel({ connection, chat, draft, setDraft }) {
             messages.map((m) =>
               m.role === 'user' ? (
                 <div key={m.id} className="msg msg--user">
+                  <span className="msg__label" aria-hidden="true">
+                    Q
+                  </span>
                   <div className="msg__bubble">{m.text}</div>
                 </div>
               ) : (

@@ -15,19 +15,22 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: var(--fs-md);
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   overflow-x: hidden;
 }
 
-h1, h2, h3, h4 {
+h1,
+h2,
+h3,
+h4 {
   margin: 0;
-  font-family: var(--font-display);
   font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
 }
 
 p {
@@ -58,6 +61,20 @@ kbd {
   /* Show operators like <> and >= literally, not as ligature glyphs. */
   font-variant-ligatures: none;
   font-feature-settings: 'liga' 0, 'calt' 0;
+}
+
+kbd {
+  display: inline-block;
+  padding: 0 4px;
+  min-width: 18px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 0.6875rem;
+  line-height: 16px;
+  text-align: center;
+  color: var(--text-dim);
 }
 
 ::selection {
@@ -106,34 +123,34 @@ kbd {
   border: 0;
 }
 
-/* Scroll reveal (see components/ui/Reveal.jsx) */
+/* Scroll reveal (components/ui/Reveal.jsx): a short, quiet fade only. */
 .reveal {
   opacity: 0;
-  transform: translateY(28px);
-  transition:
-    opacity 0.8s var(--ease-out),
-    transform 0.8s var(--ease-out);
+  transition: opacity 0.5s var(--ease-out);
   transition-delay: var(--reveal-delay, 0ms);
 }
 .reveal.is-visible {
   opacity: 1;
-  transform: none;
 }
 
-@keyframes fade-up {
+@keyframes fade-in {
   from {
     opacity: 0;
-    transform: translateY(14px);
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
 
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
   }
 }
 
@@ -150,6 +167,5 @@ kbd {
   }
   .reveal {
     opacity: 1;
-    transform: none;
   }
 }

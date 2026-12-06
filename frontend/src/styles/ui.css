@@ -1,57 +1,85 @@
+/* ---------- Logo ---------- */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text);
+}
+.logo__mark {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-sm);
+  background: var(--ink);
+  color: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.logo__text {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
 /* ---------- Buttons ---------- */
 .btn {
   --btn-bg: var(--surface);
   --btn-fg: var(--text);
-  --btn-border: var(--border);
+  --btn-border: var(--border-strong);
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 38px;
-  padding: 0 16px;
-  border-radius: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius);
   border: 1px solid var(--btn-border);
   background: var(--btn-bg);
   color: var(--btn-fg);
   font-weight: 500;
-  font-size: 0.875rem;
+  font-size: var(--fs-sm);
   line-height: 1;
   white-space: nowrap;
+  box-shadow: var(--shadow);
   transition:
-    background 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease;
+    background 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease;
 }
 .btn:hover:not(:disabled) {
   background: var(--surface-2);
-  border-color: var(--border-strong);
+  border-color: var(--muted);
 }
 .btn:active:not(:disabled) {
   background: var(--surface-3);
 }
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
 .btn--primary {
-  --btn-bg: var(--accent);
-  --btn-fg: #ffffff;
-  --btn-border: var(--accent);
+  --btn-bg: var(--ink);
+  --btn-fg: #faf9f6;
+  --btn-border: var(--ink);
 }
 .btn--primary:hover:not(:disabled) {
-  background: var(--accent-strong);
-  border-color: var(--accent-strong);
+  background: var(--ink-hover);
+  border-color: var(--ink-hover);
 }
 .btn--primary:active:not(:disabled) {
-  background: #0b534d;
+  background: #000;
 }
 
 .btn--ghost {
   --btn-bg: transparent;
   --btn-border: transparent;
   --btn-fg: var(--text-dim);
+  box-shadow: none;
 }
 .btn--ghost:hover:not(:disabled) {
   background: var(--surface-3);
@@ -61,49 +89,52 @@
 
 .btn--danger {
   --btn-bg: var(--danger);
-  --btn-fg: #ffffff;
+  --btn-fg: #fff;
   --btn-border: var(--danger);
 }
 .btn--danger:hover:not(:disabled) {
-  background: #991b1b;
-  border-color: #991b1b;
+  background: #852a1e;
+  border-color: #852a1e;
 }
 
 .btn--sm {
-  height: 32px;
-  padding: 0 12px;
-  font-size: 0.8125rem;
+  height: 28px;
+  padding: 0 10px;
+  font-size: var(--fs-xs);
 }
 .btn--lg {
-  height: 44px;
-  padding: 0 20px;
-  font-size: 0.9375rem;
+  height: 40px;
+  padding: 0 18px;
+  font-size: var(--fs-base);
 }
 .btn--icon {
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   padding: 0;
 }
 
 .spinner {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  border: 2px solid currentColor;
+  border: 1.5px solid currentColor;
   border-right-color: transparent;
   animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
 }
 
-/* ---------- Badges ---------- */
+/* ---------- Badges: flat, squared status labels ---------- */
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 8px;
+  height: 20px;
+  padding: 0 7px;
   border-radius: var(--radius-sm);
-  font-size: 0.75rem;
+  font-size: var(--fs-2xs);
   font-weight: 500;
-  line-height: 1.3;
+  letter-spacing: 0.01em;
+  line-height: 1;
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text-dim);
@@ -147,51 +178,86 @@
   background: currentColor;
   flex-shrink: 0;
 }
-.dot--pulse {
-  /* static clean indicator */
-}
 
 /* ---------- Form fields ---------- */
 .field {
   display: grid;
   gap: 6px;
+  align-content: start;
 }
 .field label {
-  font-size: 0.8125rem;
-  color: var(--text);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
   font-weight: 500;
+}
+.field__hint {
+  font-size: var(--fs-xs);
+  color: var(--muted);
 }
 .input,
 .select {
   width: 100%;
-  height: 40px;
-  padding: 0 12px;
-  border-radius: 6px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius);
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   color: var(--text);
-  font-size: 0.875rem;
+  font-size: var(--fs-base);
   transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
+    border-color 0.12s,
+    box-shadow 0.12s;
 }
 .input::placeholder {
   color: var(--muted);
+}
+.input:hover:not(:focus):not(:disabled),
+.select:hover:not(:focus) {
+  border-color: var(--muted);
 }
 .input:focus,
 .select:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-ring);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+.input:disabled {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.input--mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
 }
 .select {
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2364748b' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%238a867c' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 12px center;
-  padding-right: 34px;
+  background-position: right 10px center;
+  padding-right: 30px;
 }
 .select option {
   background: var(--surface);
   color: var(--text);
+}
+
+/* ---------- SQL syntax colours (shared by editor + landing demo) ---------- */
+.sql {
+  color: var(--code-text);
+}
+.sql__keyword {
+  color: var(--code-keyword);
+  font-weight: 500;
+}
+.sql__ident {
+  color: var(--code-ident);
+}
+.sql__string {
+  color: var(--code-string);
+}
+.sql__number {
+  color: var(--code-number);
+}
+.sql__op {
+  color: var(--code-op);
 }

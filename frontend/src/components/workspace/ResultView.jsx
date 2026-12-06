@@ -47,13 +47,21 @@ export default function ResultView({ result, question }) {
     return (
       <div className="affected">
         <span className="affected__num">{result.affected_rows}</span>
-        <span>row{result.affected_rows === 1 ? '' : 's'} affected · changes committed</span>
+        <span className="affected__text">
+          row{result.affected_rows === 1 ? '' : 's'} affected
+          <span className="affected__sub">Changes committed</span>
+        </span>
       </div>
     )
   }
 
   if (result.rows.length === 0) {
-    return <div className="result-empty">The query ran successfully but returned no rows.</div>
+    return (
+      <div className="result-empty">
+        <strong>0 rows</strong>
+        <span>The query ran successfully but matched no rows.</span>
+      </div>
+    )
   }
 
   const toggleSort = (col) =>
@@ -68,7 +76,9 @@ export default function ResultView({ result, question }) {
     <div className="result">
       <div className="result__bar">
         <span className="result__count">
-          {result.row_count} row{result.row_count === 1 ? '' : 's'}
+          <span className="result__label">Result</span>
+          {result.row_count} row{result.row_count === 1 ? '' : 's'} · {result.columns.length} col
+          {result.columns.length === 1 ? '' : 's'}
           {result.truncated && <span className="badge badge--amber">limited</span>}
         </span>
         <div className="result__actions">
@@ -95,6 +105,9 @@ export default function ResultView({ result, question }) {
           <table className="data-table">
             <thead>
               <tr>
+                <th className="rownum" aria-label="Row number">
+                  #
+                </th>
                 {result.columns.map((c, i) => (
                   <th key={c} aria-sort={sort.col === i ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
                     <button type="button" onClick={() => toggleSort(i)}>
@@ -110,6 +123,7 @@ export default function ResultView({ result, question }) {
             <tbody>
               {rows.map((row, r) => (
                 <tr key={r}>
+                  <td className="rownum">{r + 1}</td>
                   {row.map((v, c) => (
                     <td key={c} className={v === null ? 'null' : typeof v === 'number' ? 'num' : ''}>
                       {formatValue(v)}

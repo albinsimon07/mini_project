@@ -13,11 +13,17 @@ function Pending({ phase }) {
   const steps = PHASE_STEPS[phase] || PHASE_STEPS.ask
   return (
     <div className="card card--pending" aria-live="polite" aria-busy="true">
+      <div className="card__head">
+        <span className="badge badge--neutral">
+          <span className="spinner" aria-hidden="true" />
+          Working
+        </span>
+      </div>
       <div className="pending">
         {steps.map((s, i) => (
           <div key={s} className="pending__step" style={{ '--i': i }}>
             <span className="pending__dot" aria-hidden="true" />
-            {s}
+            <span className="pending__label">{s}</span>
           </div>
         ))}
       </div>

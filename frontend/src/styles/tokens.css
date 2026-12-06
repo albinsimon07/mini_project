@@ -1,52 +1,80 @@
+/*
+ * Design tokens.
+ * Warm neutral paper + charcoal ink, one muted pine accent, earthy state colours.
+ * Every component reads from these; nothing else should hardcode colour.
+ */
 :root {
-  /* Surfaces (Stitch enterprise light-mode palette) */
-  --bg: #ffffff;
-  --bg-elev: #f8fafc;
-  --surface: #ffffff;
-  --surface-2: #f8fafc;
-  --surface-3: #f1f5f9;
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
+  /* Surfaces */
+  --bg: #f5f4f0;
+  --bg-elev: #efede7;
+  --surface: #fdfcfa;
+  --surface-2: #f8f7f3;
+  --surface-3: #efede7;
+  --border: #e3e0d8;
+  --border-subtle: #ece9e2;
+  --border-strong: #cfcbc0;
 
-  /* Text */
-  --text: #0f172a;
-  --text-dim: #475569;
-  --muted: #64748b;
+  /* Ink */
+  --text: #1d1c1a;
+  --text-dim: #55524b;
+  --muted: #8a867c;
+  --ink: #23221f; /* primary action / inverse surface */
+  --ink-hover: #383632;
 
-  /* Primary accent (restrained deep teal) */
-  --accent: #0f766e;
-  --accent-strong: #0d645d;
-  --accent-soft: #f0fdfa;
-  --accent-border: #99f6e4;
-  --accent-ring: #ccfbf1;
+  /* Accent: muted pine. Used sparingly for focus, selection and "active". */
+  --accent: #2f5e52;
+  --accent-strong: #244a40;
+  --accent-soft: #eaf0ec;
+  --accent-border: #c3d4cb;
+  --accent-ring: rgba(47, 94, 82, 0.18);
 
-  /* Semantic states */
-  --amber: #b45309;
-  --amber-soft: #fffbeb;
-  --amber-border: #fde68a;
-  --sky: #0369a1;
-  --sky-soft: #f0f9ff;
-  --sky-border: #bae6fd;
-  --danger: #b91c1c;
-  --danger-soft: #fef2f2;
-  --danger-border: #fecaca;
-  --success: #047857;
-  --success-soft: #ecfdf5;
-  --success-border: #a7f3d0;
+  /* States */
+  --amber: #8f5a14;
+  --amber-soft: #f8f0e1;
+  --amber-border: #e6d2a9;
+  --sky: #3a5a78;
+  --sky-soft: #ebf0f4;
+  --sky-border: #c9d5e0;
+  --danger: #9e3426;
+  --danger-soft: #f8ebe7;
+  --danger-border: #e8c5bc;
+  --success: #3d6b3f;
+  --success-soft: #ecf1e8;
+  --success-border: #c9d8c2;
+
+  /* SQL editor (warm dark) */
+  --code-bg: #1f1e1b;
+  --code-bg-2: #282723;
+  --code-border: #34322d;
+  --code-text: #e6e1d6;
+  --code-muted: #6f6a60;
+  --code-keyword: #d9a25f;
+  --code-ident: #e6e1d6;
+  --code-string: #a7bf8a;
+  --code-number: #d98e6f;
+  --code-op: #9c968a;
 
   /* Typography */
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Source Serif 4', 'Iowan Old Style', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  --fs-2xs: 0.6875rem; /* 11 */
+  --fs-xs: 0.75rem; /* 12 */
+  --fs-sm: 0.8125rem; /* 13 */
+  --fs-base: 0.875rem; /* 14 */
+  --fs-md: 0.9375rem; /* 15 */
+  --fs-lg: 1.0625rem; /* 17 */
 
   /* Shape & elevation */
-  --radius-sm: 4px;
-  --radius: 8px;
-  --radius-lg: 12px;
-  --shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-lg: 0 12px 32px -8px rgba(15, 23, 42, 0.12);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --radius-sm: 3px;
+  --radius: 5px;
+  --radius-lg: 7px;
+  --shadow: 0 1px 0 rgba(29, 28, 26, 0.04);
+  --shadow-md: 0 1px 2px rgba(29, 28, 26, 0.05), 0 4px 12px -4px rgba(29, 28, 26, 0.08);
+  --shadow-lg: 0 2px 4px rgba(29, 28, 26, 0.04), 0 18px 40px -12px rgba(29, 28, 26, 0.18);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  --container: 1140px;
-  --nav-h: 64px;
+  --container: 1120px;
+  --nav-h: 56px;
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Button from '../ui/Button'
+import Icon from '../ui/Icon'
 
 function SchemaExplorer({ schema, onAskAbout }) {
   const [open, setOpen] = useState(() => new Set())
@@ -33,11 +34,9 @@ function SchemaExplorer({ schema, onAskAbout }) {
           <li key={t.name} className={`schema__table ${isOpen ? 'is-open' : ''}`}>
             <div className="schema__row">
               <button type="button" className="schema__toggle" onClick={() => toggle(t.name)} aria-expanded={isOpen}>
-                <span className="schema__chev" aria-hidden="true">
-                  {isOpen ? '▾' : '▸'}
-                </span>
+                <Icon name="chevronRight" size={12} strokeWidth={2} className="schema__chev" />
                 <span className="schema__name">{t.name}</span>
-                <span className="schema__count">{t.columns.length} cols</span>
+                <span className="schema__count">{t.columns.length}</span>
               </button>
               <button
                 type="button"
@@ -54,9 +53,9 @@ function SchemaExplorer({ schema, onAskAbout }) {
                 {t.columns.map((c) => (
                   <li key={c.name}>
                     <span className="schema__col">
+                      <span className="schema__col-name">{c.name}</span>
                       {c.primary_key && <span className="key key--pk">PK</span>}
                       {fkCols.has(c.name) && <span className="key key--fk">FK</span>}
-                      {c.name}
                     </span>
                     <span className="schema__type">{c.type.toLowerCase()}</span>
                   </li>
@@ -90,7 +89,7 @@ export default function Sidebar({ db, onNewConnection, onAskAbout, open, onClose
           <div className="sidebar__title">
             <span>Connections</span>
             <Button size="sm" variant="ghost" onClick={onNewConnection}>
-              + New
+              New
             </Button>
           </div>
 
@@ -98,7 +97,8 @@ export default function Sidebar({ db, onNewConnection, onAskAbout, open, onClose
             <span className="skeleton skeleton--conn" />
           ) : db.connections.length === 0 ? (
             <button type="button" className="conn-empty" onClick={onNewConnection}>
-              + Connect your first database
+              <strong>No connections yet</strong>
+              <span>Connect a database to begin</span>
             </button>
           ) : (
             <ul className="conns">
@@ -112,6 +112,7 @@ export default function Sidebar({ db, onNewConnection, onAskAbout, open, onClose
                       onClose()
                     }}
                   >
+                    <span className="conn__dot" aria-hidden="true" />
                     <span className="conn__name">{c.name}</span>
                     <span className="conn__meta">{c.dialect_label}</span>
                   </button>
@@ -135,7 +136,7 @@ export default function Sidebar({ db, onNewConnection, onAskAbout, open, onClose
           <div className="sidebar__section sidebar__section--grow">
             <div className="sidebar__title">
               <span>Schema</span>
-              <span className="sidebar__sub">{db.schema?.tables?.length ?? '…'} tables</span>
+              <span className="sidebar__sub">{db.schema?.tables?.length ?? '…'}</span>
             </div>
             <p className="sidebar__url" title={db.selected.url}>
               {db.selected.url}
