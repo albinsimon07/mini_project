@@ -1,56 +1,146 @@
-/** A person at a desk, typing on a laptop. Hands move while `typing`. Used on the intro and final slides. */
+import { useId } from 'react'
+
+// Code on the monitor: each line is a few coloured segments [x offset, width, kind].
+const CODE = [
+  [[0, 30, 'kw'], [34, 46, 'id']],
+  [[0, 22, 'kw'], [26, 38, 'id'], [68, 14, 'plain']],
+  [[8, 26, 'kw'], [38, 52, 'id']],
+  [[0, 28, 'kw'], [32, 40, 'str']],
+  [[8, 18, 'kw'], [30, 30, 'id'], [64, 22, 'fn']],
+  [[0, 34, 'kw'], [38, 26, 'id']],
+  [[0, 24, 'kw'], [28, 12, 'num']],
+]
+
+// Keywords that pop off the keyboard and float into the screen.
+const SPARKS = [
+  ['SELECT', 34],
+  ['JOIN', -6],
+  ['WHERE', 56],
+  ['*', 14],
+  ['GROUP BY', 44],
+  ['ORDER BY', 4],
+]
+
+/**
+ * A developer at a desk, seen from behind so the monitor is visible. While `typing`, the code
+ * on screen writes itself, keywords float up from the keyboard, the hands tap and the head
+ * nods along to the headphones. Used on the intro and final slides.
+ */
 export default function Typist({ typing, link = false, className = '' }) {
+  const halo = `halo-${useId().replace(/:/g, '')}`
+
   return (
     <div className={`lp-typist ${typing ? 'is-typing' : ''} ${className}`} aria-hidden="true">
-      <svg viewBox="0 0 360 290" role="presentation">
-        {link && <path className="lp-typist__link" d="M328 92 L356 8" />}
+      <svg viewBox="0 0 400 300" role="presentation">
+        <defs>
+          <radialGradient id={halo}>
+            <stop offset="0" stopColor="#ffd84a" stopOpacity="0.6" />
+            <stop offset="1" stopColor="#ffd84a" stopOpacity="0" />
+          </radialGradient>
+        </defs>
 
-        <line x1="12" y1="283" x2="348" y2="283" className="lp-typist__floor" />
+        {link && <path className="lp-typist__link" d="M356 58 L398 4" />}
 
-        {/* chair */}
-        <rect x="56" y="110" width="13" height="98" rx="6" className="ink" />
-        <rect x="56" y="198" width="94" height="12" rx="4" className="ink" />
-        <rect x="100" y="210" width="8" height="54" className="ink" />
-        <rect x="72" y="262" width="64" height="6" rx="3" className="ink" />
-        <circle cx="78" cy="275" r="5" className="line" />
-        <circle cx="130" cy="275" r="5" className="line" />
+        {/* light from the screen */}
+        <ellipse className="lp-tp__halo" cx="276" cy="118" rx="124" ry="96" fill={`url(#${halo})`} />
+        <line x1="8" y1="291" x2="392" y2="291" className="lp-typist__floor" />
 
         {/* desk */}
-        <rect x="188" y="170" width="164" height="10" rx="2" className="ink" />
-        <rect x="330" y="180" width="10" height="103" className="ink" />
+        <rect x="26" y="198" width="366" height="10" rx="2" className="ink" />
+        <rect x="40" y="208" width="10" height="83" className="ink" />
+        <rect x="368" y="208" width="10" height="83" className="ink" />
 
-        {/* far arm */}
-        <g className="lp-typist__hand lp-typist__hand--far">
-          <path d="M120 142 L148 176 L232 160" className="arm-far" />
-          <circle cx="236" cy="159" r="6.5" className="skin" />
+        {/* plant */}
+        <g className="lp-tp__plant">
+          <path d="M47 180 C36 168 33 154 40 146 C49 155 51 168 47 180 Z" className="leaf" />
+          <path d="M47 180 C58 170 63 158 58 148 C49 157 45 169 47 180 Z" className="leaf" />
+          <path d="M47 180 C44 164 45 150 50 138 C55 152 52 168 47 180 Z" className="leaf" />
+        </g>
+        <rect x="36" y="178" width="22" height="20" rx="3" className="pot" />
+
+        {/* monitor */}
+        <rect x="269" y="176" width="14" height="22" className="ink" />
+        <rect x="244" y="193" width="64" height="6" rx="3" className="ink" />
+        <rect x="192" y="56" width="168" height="124" rx="9" className="ink" />
+        <rect x="200" y="64" width="152" height="104" rx="4" className="screen" />
+        <circle cx="208" cy="71" r="2" className="dim" />
+        <circle cx="215" cy="71" r="2" className="dim" />
+        <circle cx="222" cy="71" r="2" className="dim" />
+        {CODE.map((segs, l) => (
+          <g key={l}>
+            <rect x="206" y={80 + l * 11} width="4" height="4" rx="1" className="dim" />
+            <g className="lp-tp__code" style={{ '--l': l }}>
+              {segs.map(([x, w, kind]) => (
+                <rect key={x} x={216 + x} y={79 + l * 11} width={w} height="5.5" rx="2" className={`c-${kind}`} />
+              ))}
+            </g>
+          </g>
+        ))}
+        <rect x="216" y="156" width="6" height="8" className="lp-tp__cursor" />
+
+        {/* coffee */}
+        <path className="lp-tp__steam" d="M328 170 q-5 -7 0 -14 q5 -7 0 -14" />
+        <path className="lp-tp__steam lp-tp__steam--b" d="M337 170 q-5 -7 0 -14 q5 -7 0 -14" />
+        <rect x="322" y="176" width="20" height="22" rx="3" className="cup" />
+        <path d="M342 181 q9 0 9 7 q0 7 -9 7" className="line" />
+
+        {/* keyboard */}
+        <rect x="198" y="191" width="64" height="7" rx="2" className="cup" />
+
+        {/* chair shadow, then the person behind the chair back */}
+        <ellipse cx="129" cy="290" rx="52" ry="4" className="shadow" />
+        <path d="M84 196 C80 150 96 118 128 114 C160 118 178 150 174 196 Z" className="hoodie" />
+        <path d="M106 122 C112 104 146 104 152 122 C140 132 118 132 106 122 Z" className="hood" />
+
+        <rect x="82" y="150" width="94" height="86" rx="16" className="ink" />
+        <rect x="96" y="164" width="66" height="4" rx="2" className="dim" />
+        <rect x="124" y="236" width="10" height="34" className="ink" />
+        <rect x="92" y="268" width="74" height="6" rx="3" className="ink" />
+        <circle cx="98" cy="281" r="5" className="line" />
+        <circle cx="160" cy="281" r="5" className="line" />
+
+        {/* arms reaching to the keyboard */}
+        <g className="lp-tp__hand lp-tp__hand--far">
+          <path d="M150 136 C176 156 206 176 238 189" className="arm-outline" />
+          <path d="M150 136 C176 156 206 176 238 189" className="arm arm--far" />
+          <circle cx="240" cy="189" r="5.5" className="skin" />
+        </g>
+        <g className="lp-tp__hand">
+          <path d="M166 132 C184 146 196 168 214 187" className="arm-outline" />
+          <path d="M166 132 C184 146 196 168 214 187" className="arm" />
+          <circle cx="216" cy="189" r="6" className="skin" />
         </g>
 
-        {/* legs */}
-        <rect x="88" y="184" width="100" height="21" rx="10" className="ink" />
-        <rect x="170" y="190" width="18" height="80" rx="8" className="ink" />
-        <path d="M164 268 h32 a8 8 0 0 1 8 8 v4 h-40 z" className="shoe" />
+        {/* head with headphones, nodding along */}
+        <g className="lp-tp__head">
+          <circle cx="129" cy="84" r="24" className="ink" />
+          <path d="M118 62 q6 -9 15 -4 q-2 7 -9 8 z" className="ink" />
+          <path d="M104 86 C104 50 154 50 154 86" className="band-outline" />
+          <path d="M104 86 C104 50 154 50 154 86" className="band" />
+          <rect x="96" y="76" width="14" height="24" rx="6" className="cup" />
+          <rect x="148" y="76" width="14" height="24" rx="6" className="cup" />
+          <rect x="152" y="82" width="6" height="12" rx="3" className="mark" />
+        </g>
+        <text x="168" y="70" className="lp-tp__note">
+          ♪
+        </text>
+        <text x="176" y="60" className="lp-tp__note lp-tp__note--b">
+          ♫
+        </text>
 
-        {/* body */}
-        <path d="M84 200 C79 160 92 134 116 127 L133 129 C144 150 141 178 137 200 Z" className="hoodie" />
-
-        {/* head */}
-        <rect x="119" y="110" width="12" height="20" className="skin-flat" />
-        <circle cx="129" cy="96" r="21" className="skin" />
-        <path d="M107 99 C102 74 124 68 138 72 C150 76 154 86 151 93 C140 88 129 91 123 99 C119 105 117 111 112 113 Z" className="ink" />
-        <circle cx="122" cy="100" r="4" className="skin" />
-        <circle cx="142" cy="96" r="2" className="ink" />
-        <path d="M141 106 q4 3 8 0" className="mouth" />
-
-        {/* laptop */}
-        <rect x="204" y="162" width="98" height="8" rx="2" className="device" />
-        <polygon points="296,166 306,166 331,95 321,92" className="device" />
-        <line x1="300" y1="161" x2="322" y2="98" className="glow" />
-
-        {/* near arm */}
-        <g className="lp-typist__hand">
-          <path d="M124 140 L151 178 L218 164" className="arm-outline" />
-          <path d="M124 140 L151 178 L218 164" className="arm" />
-          <circle cx="222" cy="162" r="7" className="skin" />
+        {/* keywords flying from the keyboard into the screen */}
+        <g transform="translate(228 184)">
+          {SPARKS.map(([word, dx], k) => {
+            const w = word.length * 5.2 + 10
+            return (
+              <g key={word} className="lp-tp__spark" style={{ '--k': k, '--dx': `${dx}px` }}>
+                <rect x={-w / 2} y="-7" width={w} height="13" rx="3" className="spark-box" />
+                <text x="0" y="2.6" className="spark-text">
+                  {word}
+                </text>
+              </g>
+            )
+          })}
         </g>
       </svg>
     </div>

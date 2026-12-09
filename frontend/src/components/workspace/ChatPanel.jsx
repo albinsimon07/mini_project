@@ -9,24 +9,40 @@ const KIND_LABEL = {
   rejected: ['danger', 'Blocked'],
 }
 
-function EmptyState({ connection, onPick, disabled }) {
+function EmptyState({ connection, tables, onPick, onDraft, disabled }) {
   return (
     <div className="empty">
       <div className="empty__head">
         <span className="empty__eyebrow">{connection ? `${connection.name} (${connection.dialect_label})` : 'No database connected'}</span>
-        <h2>Ask a question about your data</h2>
+        <h2>{connection ? `Ask ${connection.name} anything.` : 'Ask a question about your data'}</h2>
         <p>
           {connection
             ? 'Write it in plain English. The generated SQL is shown before results, and any change to data waits for your approval.'
             : 'Connect a database from the panel on the left to start asking questions.'}
         </p>
       </div>
-      <div className="suggestions" role="list" aria-label="Example questions">
-        <div className="suggestions__head" aria-hidden="true">
-          <span>Example</span>
-          <span>Behaviour</span>
+
+      {connection && tables?.length > 0 && (
+        <div className="empty__tables" aria-label="Tables in this database">
+          <span className="empty__tables-label">Start from a table</span>
+          {tables.map((t, i) => (
+            <button
+              key={t.name}
+              type="button"
+              className="empty__table"
+              style={{ '--i': i }}
+              disabled={disabled}
+              onClick={() => onDraft(`Show me 10 rows from ${t.name}`)}
+            >
+              {t.name}
+              <small>{t.columns.length} cols</small>
+            </button>
+          ))}
         </div>
-        {suggestions.map((s) => {
+      )}
+
+      <div className="suggestions" role="list" aria-label="Example questions">
+        {suggestions.map((s, i) => {
           const [tone, label] = KIND_LABEL[s.kind]
           return (
             <button
@@ -34,11 +50,18 @@ function EmptyState({ connection, onPick, disabled }) {
               type="button"
               role="listitem"
               className="suggestion"
+              style={{ '--i': i }}
               disabled={disabled}
               onClick={() => onPick(s.question)}
             >
+              <span className="suggestion__num" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
               <span className="suggestion__text">{s.question}</span>
               <span className={`suggestion__kind suggestion__kind--${tone}`}>{label}</span>
+              <span className="suggestion__go" aria-hidden="true">
+                Run
+              </span>
             </button>
           )
         })}
@@ -102,7 +125,7 @@ function Composer({ value, onChange, onSubmit, disabled, busy }) {
   )
 }
 
-export default function ChatPanel({ connection, chat, draft, setDraft }) {
+export default function ChatPanel({ connection, tables, chat, draft, setDraft }) {
   const endRef = useRef(null)
   const { messages, busy } = chat
 
@@ -120,7 +143,7 @@ export default function ChatPanel({ connection, chat, draft, setDraft }) {
       <div className="chat__scroll">
         <div className="chat__inner">
           {messages.length === 0 ? (
-            <EmptyState connection={connection} onPick={send} disabled={!connection || busy} />
+            <EmptyState connection={connection} tables={tables} onPick={send} onDraft={setDraft} disabled={!connection || busy} />
           ) : (
             messages.map((m) =>
               m.role === 'user' ? (

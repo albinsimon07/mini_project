@@ -139,7 +139,7 @@ function WordsToSql({ active }) {
   return (
     <div className={`lp-w2s is-${s.phase}`} ref={stage} key={s.i}>
       <div className="lp-w2s__ask">
-        <Typist typing={s.phase === 'typing'} className="lp-w2s__person" />
+        <Typist typing={s.phase === 'typing' || s.phase === 'fly'} className="lp-w2s__person" />
         <p className="lp-eng" aria-label={sentence}>
           <span className="lp-eng__prompt" aria-hidden="true">
             Ask

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import Boot from '../components/landing/Boot'
 import DeckControls from '../components/landing/DeckControls'
 import Features from '../components/landing/Features'
 import Hero from '../components/landing/Hero'
@@ -26,6 +27,16 @@ const slideFromHash = () => {
   return i === -1 ? 0 : i
 }
 
+// The opening sequence plays once per browser session.
+const BOOT_KEY = 'qc-intro-seen'
+const shouldBoot = () => {
+  try {
+    return !sessionStorage.getItem(BOOT_KEY) && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  } catch {
+    return false
+  }
+}
+
 const isTypingTarget = (el) => el?.closest?.('input, textarea, select, [contenteditable="true"]')
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
@@ -38,6 +49,17 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
 export default function LandingPage() {
   const [index, setIndex] = useState(slideFromHash)
   const [wipeLabel, setWipeLabel] = useState('')
+  const [boot, setBoot] = useState(shouldBoot) // overlay mounted
+  const [revealed, setRevealed] = useState(!boot) // slides may start their entrance
+  const reveal = useCallback(() => {
+    setRevealed(true)
+    try {
+      sessionStorage.setItem(BOOT_KEY, '1')
+    } catch {
+      /* private mode: replay next time */
+    }
+  }, [])
+  const endBoot = useCallback(() => setBoot(false), [])
   const indexRef = useRef(index)
   const busy = useRef(false)
   const bodies = useRef([])
@@ -220,13 +242,13 @@ export default function LandingPage() {
             <section
               key={id}
               id={id}
-              className={`lp-slide lp-slide--${t} ${i === index ? 'is-active' : ''}`}
+              className={`lp-slide lp-slide--${t} ${i === index && revealed ? 'is-active' : ''}`}
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${SLIDES.length}: ${label}`}
               inert={i !== index}
             >
               <div className="lp-slide__body" ref={(el) => (bodies.current[i] = el)}>
-                <Comp active={i === index} />
+                <Comp active={i === index && revealed} />
               </div>
             </section>
           ))}
@@ -244,6 +266,8 @@ export default function LandingPage() {
       </main>
 
       <DeckControls slides={SLIDES} index={index} go={go} next={next} prev={prev} />
+
+      {boot && <Boot onReveal={reveal} onDone={endBoot} />}
     </div>
   )
 }

@@ -9,6 +9,7 @@ const PHASE_STEPS = {
   confirm: ['Re-checking the statement', 'Running in a transaction', 'Verifying rows affected'],
 }
 
+/** While waiting: the steps as stations on a line, with a marker travelling along it. */
 function Pending({ phase }) {
   const steps = PHASE_STEPS[phase] || PHASE_STEPS.ask
   return (
@@ -19,13 +20,18 @@ function Pending({ phase }) {
           Working
         </span>
       </div>
-      <div className="pending">
-        {steps.map((s, i) => (
-          <div key={s} className="pending__step" style={{ '--i': i }}>
-            <span className="pending__dot" aria-hidden="true" />
-            <span className="pending__label">{s}</span>
-          </div>
-        ))}
+      <div className="pending" style={{ '--n': steps.length }}>
+        <span className="pending__rail" aria-hidden="true">
+          <span className="pending__fill" />
+        </span>
+        <ol className="pending__steps">
+          {steps.map((s, i) => (
+            <li key={s} className="pending__step" style={{ '--i': i }}>
+              <span className="pending__dot" aria-hidden="true" />
+              <span className="pending__label">{s}</span>
+            </li>
+          ))}
+        </ol>
       </div>
     </div>
   )

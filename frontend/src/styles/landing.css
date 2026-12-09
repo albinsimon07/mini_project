@@ -937,67 +937,115 @@ button.lp-chip:hover {
 .lp-typist .ink {
   fill: var(--ink);
 }
+.lp-typist .dim {
+  fill: #3a4664;
+}
+.lp-typist .mark {
+  fill: var(--mark);
+}
 .lp-typist .line {
   fill: none;
   stroke: var(--ink);
-  stroke-width: 3;
+  stroke-width: 2.5;
+  stroke-linecap: round;
 }
 .lp-typist__floor {
   stroke: var(--rule);
   stroke-width: 2;
 }
-.lp-typist .skin,
-.lp-typist .skin-flat {
-  fill: #e9b88c;
+.lp-typist .shadow {
+  fill: rgba(22, 32, 58, 0.14);
 }
-.lp-typist .skin {
+.lp-typist .screen {
+  fill: #1e2944;
+}
+.lp-typist .c-kw {
+  fill: var(--mark);
+}
+.lp-typist .c-id {
+  fill: #e4e8f1;
+}
+.lp-typist .c-str {
+  fill: #9fd8b8;
+}
+.lp-typist .c-fn,
+.lp-typist .c-num {
+  fill: #ffb38a;
+}
+.lp-typist .c-plain {
+  fill: #8f9bb3;
+}
+.lp-typist .cup {
+  fill: #fff;
   stroke: var(--ink);
   stroke-width: 2.5;
 }
-.lp-typist .mouth {
-  fill: none;
+.lp-typist .pot {
+  fill: var(--mark);
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.lp-typist .leaf {
+  fill: #2f9e6a;
   stroke: var(--ink);
   stroke-width: 2;
-  stroke-linecap: round;
 }
 .lp-typist .hoodie {
   fill: var(--mark);
   stroke: var(--ink);
   stroke-width: 3;
-  stroke-linejoin: round;
 }
-.lp-typist .shoe,
-.lp-typist .device {
-  fill: #fff;
+.lp-typist .hood {
+  fill: #eebf2c;
   stroke: var(--ink);
-  stroke-width: 3;
-  stroke-linejoin: round;
+  stroke-width: 2.5;
 }
-.lp-typist .glow {
-  stroke: var(--mark);
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-.lp-typist .arm-far {
-  fill: none;
-  stroke: #c9a52c;
-  stroke-width: 12;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.lp-typist .skin {
+  fill: #e9b88c;
+  stroke: var(--ink);
+  stroke-width: 2.5;
 }
 .lp-typist .arm-outline {
   fill: none;
   stroke: var(--ink);
-  stroke-width: 16;
+  stroke-width: 15;
   stroke-linecap: round;
-  stroke-linejoin: round;
 }
 .lp-typist .arm {
   fill: none;
   stroke: var(--mark);
-  stroke-width: 10;
+  stroke-width: 9.5;
   stroke-linecap: round;
-  stroke-linejoin: round;
+}
+.lp-typist .arm--far {
+  stroke: #eebf2c;
+}
+.lp-typist .band-outline {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.lp-typist .band {
+  fill: none;
+  stroke: var(--mark);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.lp-typist .spark-box {
+  fill: var(--ink);
+  stroke: var(--mark);
+  stroke-width: 1.5;
+}
+.lp-typist .spark-text {
+  fill: var(--mark);
+  font: 700 7.5px var(--lp-mono);
+  text-anchor: middle;
+}
+.lp-tp__note {
+  fill: var(--ink);
+  font: 700 15px var(--lp-sans);
+  opacity: 0;
 }
 .lp-typist__link {
   fill: none;
@@ -1005,21 +1053,160 @@ button.lp-chip:hover {
   stroke-width: 2;
   stroke-dasharray: 5 5;
 }
-.lp-typist__hand {
+
+/* Always alive: steam, a swaying plant, the cursor */
+.lp-tp__steam {
+  fill: none;
+  stroke: #8f9bb3;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  animation: lpSteam 2.6s ease-in-out infinite;
+}
+.lp-tp__steam--b {
+  animation-delay: 1.3s;
+}
+@keyframes lpSteam {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  40% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+.lp-tp__plant {
+  transform-box: view-box;
+  transform-origin: 47px 180px;
+  animation: lpSway 4s ease-in-out infinite;
+}
+@keyframes lpSway {
+  50% {
+    transform: rotate(4deg);
+  }
+}
+.lp-tp__cursor {
+  fill: var(--mark);
+  animation: lpBlink 0.9s steps(2, start) infinite;
+}
+
+/* Typing: code writes itself, keywords fly, hands tap, head nods */
+.lp-tp__code {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+.lp-typist.is-typing .lp-tp__code {
+  animation: lpCode 4.2s ease-out infinite backwards;
+  animation-delay: calc(var(--l) * 0.4s);
+}
+@keyframes lpCode {
+  0% {
+    transform: scaleX(0);
+  }
+  10%,
+  86% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  96%,
+  100% {
+    opacity: 0;
+  }
+}
+.lp-tp__spark {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.lp-typist.is-typing .lp-tp__spark {
+  animation: lpSpark 2.4s cubic-bezier(0.2, 0.7, 0.3, 1) infinite backwards;
+  animation-delay: calc(var(--k) * 0.4s);
+}
+@keyframes lpSpark {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4) rotate(-8deg);
+  }
+  14% {
+    opacity: 1;
+    transform: translate(calc(var(--dx) * 0.15), -18px) scale(1.1) rotate(4deg);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), -116px) scale(0.85) rotate(0);
+  }
+}
+.lp-tp__hand,
+.lp-tp__head {
   transform-box: view-box;
 }
-.lp-typist.is-typing .lp-typist__hand {
-  animation: lp-type 0.22s ease-in-out infinite alternate;
+.lp-typist.is-typing .lp-tp__hand {
+  animation: lp-type 0.18s ease-in-out infinite alternate;
 }
-.lp-typist.is-typing .lp-typist__hand--far {
-  animation-delay: 0.11s;
-}
-.lp-typist.is-typing .glow {
-  animation: lp-blink 0.6s steps(1) infinite;
+.lp-typist.is-typing .lp-tp__hand--far {
+  animation-delay: 0.09s;
 }
 @keyframes lp-type {
   to {
     transform: translateY(-3px);
+  }
+}
+.lp-tp__head {
+  transform-origin: 129px 112px;
+}
+.lp-typist.is-typing .lp-tp__head {
+  animation: lpNod 0.9s ease-in-out infinite;
+}
+@keyframes lpNod {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg) translateY(1.5px);
+  }
+}
+.lp-typist.is-typing .lp-tp__note {
+  animation: lpNote 1.8s ease-out infinite;
+}
+.lp-typist.is-typing .lp-tp__note--b {
+  animation-delay: 0.9s;
+}
+@keyframes lpNote {
+  0% {
+    opacity: 0;
+    transform: translate(0, 6px);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(10px, -16px);
+  }
+}
+.lp-tp__halo {
+  opacity: 0.7;
+  transition: opacity 0.4s ease;
+}
+.lp-typist.is-typing .lp-tp__halo {
+  animation: lpGlow 1.2s ease-in-out infinite alternate;
+}
+@keyframes lpGlow {
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-typist *,
+  .lp-typist.is-typing * {
+    animation: none !important;
   }
 }
 
@@ -1215,7 +1402,7 @@ button.lp-chip:hover {
 }
 .lp-typist.lp-w2s__person {
   flex: none;
-  width: clamp(150px, 15vw, 210px);
+  width: clamp(180px, 19vw, 260px);
   margin: 0;
   padding: 0;
   border: 0;
@@ -2378,5 +2565,359 @@ button.lp-chip:hover {
   .lp-op,
   .lp-bars__fill {
     animation: none !important;
+  }
+}
+
+/* =========================================================
+   Opening sequence (once per visit)
+   ========================================================= */
+.lp-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  cursor: pointer;
+}
+.lp-boot.is-exit {
+  pointer-events: none;
+}
+
+/* The table: every cell a tile */
+.lp-boot__grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+  background: var(--ink);
+}
+.lp-boot.is-exit .lp-boot__grid {
+  background: transparent;
+}
+.lp-boot__cell {
+  overflow: hidden;
+  padding: 8px 10px;
+  border-right: 1px solid #222d4b;
+  border-bottom: 1px solid #222d4b;
+  background: var(--ink);
+  transform-origin: center bottom;
+  animation: lpCellIn 0.5s var(--lp-ease) both;
+  animation-delay: calc(var(--dc) * 55ms);
+  transition: background-color 0.25s ease;
+}
+.lp-boot__cell span {
+  display: block;
+  overflow: hidden;
+  color: #2f3a5a;
+  font: 500 0.6875rem var(--lp-mono);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.lp-boot__cell span.is-new {
+  animation: lpCellFlash 0.7s ease-out;
+}
+@keyframes lpCellIn {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes lpCellFlash {
+  from {
+    color: var(--mark);
+  }
+}
+
+/* The answer: its whole row lights up, cell by cell */
+.lp-boot.is-row .lp-boot__cell.is-hitrow,
+.lp-boot.is-exit .lp-boot__cell.is-hitrow {
+  background: var(--mark);
+  transition-delay: calc(var(--c) * 35ms);
+}
+.lp-boot.is-row .lp-boot__cell.is-hitrow span,
+.lp-boot.is-exit .lp-boot__cell.is-hitrow span {
+  color: transparent;
+}
+
+/* Exit: every cell flips away in a diagonal wave, flashing yellow as it turns */
+.lp-boot.is-exit .lp-boot__cell {
+  animation: lpCellOut 0.55s cubic-bezier(0.6, 0, 0.4, 1) forwards;
+  animation-delay: calc(var(--dd) * 28ms);
+}
+@keyframes lpCellOut {
+  0% {
+    transform: perspective(700px) rotateX(0);
+  }
+  35% {
+    background: var(--mark);
+  }
+  100% {
+    opacity: 0;
+    background: var(--mark);
+    transform: perspective(700px) rotateX(-92deg);
+  }
+}
+
+/* Question and SQL sit on the grid lines, just above the answer row */
+.lp-boot__screen {
+  position: absolute;
+  left: calc(100% / var(--cols));
+  right: calc(100% / var(--cols));
+  bottom: calc((var(--rows) - var(--hit)) * 100% / var(--rows));
+  padding: 0 14px clamp(16px, 3vh, 28px);
+  transition: opacity 0.25s ease, transform 0.4s var(--lp-ease);
+}
+.lp-boot.is-exit .lp-boot__screen,
+.lp-boot.is-exit .lp-boot__row,
+.lp-boot.is-exit .lp-boot__skip {
+  opacity: 0;
+  transform: translateY(-12px);
+}
+.lp-boot__ask {
+  color: #fff;
+  font-size: clamp(2rem, 5.4vw, 4.75rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-shadow: 0 0 24px var(--ink), 0 0 12px var(--ink);
+  transition: color 0.4s ease;
+}
+.lp-boot.is-row .lp-boot__ask,
+.lp-boot.is-exit .lp-boot__ask {
+  color: #56627e;
+}
+.lp-boot__prompt {
+  display: table;
+  margin-bottom: 18px;
+  padding: 2px 8px;
+  background: var(--mark);
+  color: var(--ink);
+  font: 600 0.8125rem var(--lp-mono);
+  letter-spacing: 0;
+  text-shadow: none;
+}
+.lp-boot__caret {
+  display: inline-block;
+  width: 0.09em;
+  height: 0.85em;
+  margin-left: 0.06em;
+  background: var(--mark);
+  vertical-align: -0.06em;
+  animation: lpBlink 0.9s steps(2, start) infinite;
+}
+.lp-boot__sql {
+  min-height: 1.6em;
+  margin-top: clamp(16px, 3vh, 28px);
+  color: var(--term-text);
+  font: 500 clamp(0.9375rem, 1.9vw, 1.5rem) / 1.6 var(--lp-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-shadow: 0 0 14px var(--ink);
+}
+.lp-boot__sql.is-decoding {
+  color: #8f9bb3;
+}
+
+.lp-boot__row {
+  position: absolute;
+  top: calc(var(--hit) * 100% / var(--rows));
+  left: calc(100% / var(--cols));
+  right: calc(100% / var(--cols));
+  height: calc(100% / var(--rows));
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.5vw, 32px);
+  padding: 0 14px;
+  color: var(--ink);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.6s var(--lp-ease) 0.15s, opacity 0.25s ease, transform 0.4s var(--lp-ease);
+}
+.lp-boot.is-row .lp-boot__row,
+.lp-boot.is-exit .lp-boot__row {
+  clip-path: inset(0 0 0 0);
+}
+.lp-boot__col,
+.lp-boot__meta {
+  font: 600 0.8125rem var(--lp-mono);
+}
+.lp-boot__you {
+  font-size: clamp(2rem, 4.5vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.lp-boot__meta {
+  margin-left: auto;
+}
+
+.lp-boot__skip {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  padding: 8px 14px;
+  border: 1px solid #3a4664;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #b9c2d4;
+  font: 500 0.75rem var(--lp-mono);
+  cursor: pointer;
+  transition: opacity 0.25s ease;
+}
+.lp-boot__skip:hover {
+  border-color: var(--mark);
+  color: #fff;
+}
+
+/* The intro headline rises out of a slot when the slide arrives */
+.lp-slide.is-active .lp-hero h1 {
+  animation: lpSlot 0.9s var(--lp-ease) both 0.3s;
+}
+@keyframes lpSlot {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(40px);
+  }
+  to {
+    clip-path: inset(-10% -5% -10% -5%);
+  }
+}
+
+/* =========================================================
+   Get started: questions drift behind the slide
+   ========================================================= */
+.lp-slide__body {
+  position: relative;
+}
+.lp-start {
+  position: relative;
+  z-index: 1;
+}
+.lp-slide .lp-slide__body > .lp-drift {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  max-width: none;
+  margin: 0;
+  padding: 2vh 0;
+  overflow: hidden;
+  opacity: 1;
+  transform: none;
+  pointer-events: none;
+}
+.lp-drift__row {
+  display: flex;
+  width: max-content;
+  color: transparent;
+  font-size: clamp(3.5rem, 8vw, 7.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  -webkit-text-stroke: 1.5px #252f4c;
+  animation: lpDrift 70s linear infinite;
+}
+.lp-drift__row.is-back {
+  animation-direction: reverse;
+}
+.lp-drift__row span {
+  padding-right: 6vw;
+}
+@keyframes lpDrift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.lp-start__steps {
+  display: grid;
+  gap: 12px;
+  margin: clamp(18px, 3.5vh, 32px) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.lp-start__steps li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #d4dae6;
+  font-size: 1.0625rem;
+  counter-increment: step;
+}
+.lp-start__steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border: 2px solid var(--mark);
+  border-radius: 50%;
+  color: var(--mark);
+  font: 600 0.8125rem var(--lp-mono);
+}
+.lp-slide.is-active .lp-start__steps li {
+  animation: lpRise 0.5s var(--lp-ease) both;
+}
+.lp-slide.is-active .lp-start__steps li:nth-child(1) {
+  animation-delay: 0.45s;
+}
+.lp-slide.is-active .lp-start__steps li:nth-child(2) {
+  animation-delay: 0.55s;
+}
+.lp-slide.is-active .lp-start__steps li:nth-child(3) {
+  animation-delay: 0.65s;
+}
+.lp-start__go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  margin-top: clamp(22px, 4vh, 36px);
+}
+.lp-start__go .lp-btn--xl {
+  margin-top: 0;
+}
+.lp-start__key {
+  color: var(--term-dim);
+  font-size: 0.875rem;
+}
+.lp-start__key kbd {
+  padding: 3px 8px;
+  border: 1px solid #3a4664;
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: transparent;
+  color: #fff;
+  font: 500 0.75rem var(--lp-mono);
+}
+
+@media (max-width: 720px) {
+  .lp-start__key,
+  .lp-drift {
+    display: none;
+  }
+  .lp-start__go .lp-btn--xl {
+    width: 100%;
+  }
+  .lp-start__steps li {
+    font-size: 0.9375rem;
+  }
+}
+@media (max-height: 820px) {
+  .lp-start__steps {
+    gap: 8px;
+  }
+  .lp-start__steps li {
+    font-size: 0.9375rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-drift__row,
+  .lp-slide.is-active .lp-hero h1,
+  .lp-slide.is-active .lp-start__steps li {
+    animation: none;
   }
 }

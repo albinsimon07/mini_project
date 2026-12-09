@@ -75,7 +75,7 @@ export default function WorkspacePage() {
               </Button>
             </div>
           ) : (
-            <ChatPanel connection={db.selected} chat={chat} draft={draft} setDraft={setDraft} />
+            <ChatPanel connection={db.selected} tables={db.schema?.tables} chat={chat} draft={draft} setDraft={setDraft} />
           )}
         </main>
       </div>
