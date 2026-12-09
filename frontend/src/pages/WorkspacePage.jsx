@@ -1,5 +1,4 @@
 import { useCallback, useState } from 'react'
-import { USE_MOCK } from '../api/client'
 import ChatPanel from '../components/workspace/ChatPanel'
 import ConnectDialog from '../components/workspace/ConnectDialog'
 import Sidebar from '../components/workspace/Sidebar'
@@ -38,11 +37,6 @@ export default function WorkspacePage() {
         )}
 
         <div className="ws__actions">
-          {USE_MOCK && (
-            <span className="badge badge--amber" title="Responses come from src/api/mockApi.js. Set VITE_USE_MOCK=false to use the backend.">
-              Demo data
-            </span>
-          )}
           {chat.messages.length > 0 && (
             <Button size="sm" onClick={chat.clear} disabled={chat.busy}>
               New session
