@@ -24,6 +24,10 @@ export default function WorkspacePage() {
         <button type="button" className="ws__menu" onClick={() => setSidebarOpen(true)} aria-label="Open databases panel">
           <span aria-hidden="true" />
         </button>
+        <a href="#/" className="ws__back" aria-label="Back to home page">
+          <span aria-hidden="true">←</span>
+          <span className="ws__back-text">Back</span>
+        </a>
         <a href="#/" className="ws__brand" aria-label="Back to home">
           <Logo />
         </a>
@@ -42,9 +46,6 @@ export default function WorkspacePage() {
               New session
             </Button>
           )}
-          <Button size="sm" variant="ghost" href="#/" className="hide-sm">
-            Home
-          </Button>
         </div>
       </header>
 
@@ -86,7 +87,7 @@ export default function WorkspacePage() {
         </span>
         {db.selected && <span className="ws__status-item">{db.selected.dialect_label}</span>}
         {db.schema?.tables && <span className="ws__status-item hide-sm">{db.schema.tables.length} tables</span>}
-        <span className="ws__status-item ws__status-item--end">Read-only · writes require confirmation</span>
+        <span className="ws__status-item ws__status-item--end">Read-only. Changes need your approval.</span>
         {chat.busy && (
           <span className="ws__status-item">
             <span className="spinner" aria-hidden="true" />

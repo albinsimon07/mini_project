@@ -123,16 +123,6 @@ kbd {
   border: 0;
 }
 
-/* Scroll reveal (components/ui/Reveal.jsx): a short, quiet fade only. */
-.reveal {
-  opacity: 0;
-  transition: opacity 0.5s var(--ease-out);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-.reveal.is-visible {
-  opacity: 1;
-}
-
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -164,8 +154,5 @@ kbd {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-  .reveal {
-    opacity: 1;
   }
 }

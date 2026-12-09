@@ -13,7 +13,7 @@ function EmptyState({ connection, onPick, disabled }) {
   return (
     <div className="empty">
       <div className="empty__head">
-        <span className="empty__eyebrow">{connection ? `${connection.name} · ${connection.dialect_label}` : 'No database connected'}</span>
+        <span className="empty__eyebrow">{connection ? `${connection.name} (${connection.dialect_label})` : 'No database connected'}</span>
         <h2>Ask a question about your data</h2>
         <p>
           {connection
