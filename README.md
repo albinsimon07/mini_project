@@ -227,3 +227,4 @@ Because the system runs AI-generated SQL against a real database:
 - [x] Safe SQL execution and result retrieval
 - [x] Frontend UI for asking questions and viewing results (running on mock data)
 - [ ] Connect the frontend to the backend (`VITE_USE_MOCK=false`)
+we have chnaged the ui this is update

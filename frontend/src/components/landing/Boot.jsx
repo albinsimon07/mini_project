@@ -16,21 +16,17 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)]
 /** Size the grid so cells are roughly 112 x 76 px on any screen. */
 const gridFor = () => {
   const w = window.innerWidth
+  console.log(w);
   const h = window.innerHeight
   const cols = Math.min(16, Math.max(5, Math.round(w / 112)))
   const rows = Math.min(14, Math.max(7, Math.round(h / 76)))
   return { cols, rows, hit: Math.floor(rows * 0.64) }
 }
 
-/**
- * Opening sequence, once per visit. The screen becomes a table: cells ripple in from the centre
- * and flicker with values, a question is typed and decodes into SQL, the row behind the answer
- * ("you") lights up like a selected result, then every cell flips away in a diagonal wave to
- * reveal the page. Any key or click skips it.
- */
+// this is boot page
 export default function Boot({ onReveal, onDone }) {
   const [grid] = useState(gridFor)
-  const [phase, setPhase] = useState('type') // type → decode → row → exit
+  const [phase, setPhase] = useState('type') 
   const [chars, setChars] = useState(0)
   const [code, setCode] = useState('')
   const revealed = useRef(false)
@@ -43,7 +39,7 @@ export default function Boot({ onReveal, onDone }) {
     onReveal()
   }, [onReveal])
 
-  // Cells flicker with values until the grid flips away.
+ 
   useEffect(() => {
     const els = cells.current.filter(Boolean)
     els.forEach((el) => {
