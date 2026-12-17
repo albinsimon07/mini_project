@@ -1367,6 +1367,7 @@ button.lp-chip:hover {
   gap: 24px 56px;
 }
 .lp-hero h1 {
+  color: var(--mark);
   font-size: clamp(3rem, 6.2vw, 5.75rem);
   line-height: 0.92;
   letter-spacing: -0.05em;
