@@ -228,6 +228,15 @@ export default function Hero({ active }) {
           </span>
         ))}
       </p>
+
+      <div className="lp-hero__team">
+        <span className="lp-hero__team-label">Team</span>
+        <ul aria-label="Team members">
+          {['Chirag', 'Sharath', 'Abyan', 'Albin'].map((name) => (
+            <li key={name}>{name}</li>
+          ))}
+        </ul>
+      </div>
     </div>
   )
 }
