@@ -39,10 +39,11 @@ def create_app(settings: Settings | None = None, llm: LLMService | None = None) 
     app = FastAPI(title=settings.app_name, version="1.0.0", lifespan=lifespan)
 
     connection_manager = ConnectionManager(idle_timeout=settings.connection_idle_minutes * 60)
-    graph = build_graph(llm or GeminiLLMService(settings), connection_manager, settings)
+    llm = llm or GeminiLLMService(settings)
+    graph = build_graph(llm, connection_manager, settings)
     app.state.settings = settings
     app.state.connections = connection_manager
-    app.state.query_service = QueryService(graph, connection_manager)
+    app.state.query_service = QueryService(graph, connection_manager, llm)
 
     app.add_middleware(
         CORSMiddleware,

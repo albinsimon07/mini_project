@@ -119,13 +119,44 @@ function Confirmation({ message, onDecide, disabled }) {
   )
 }
 
-function Completed({ response }) {
+/** Plain-language answer, written from the results. Arrives after the table. */
+function Summary({ summary }) {
+  if (!summary) return null
+  if (summary.loading) {
+    return (
+      <div className="summary summary--loading" aria-live="polite" aria-busy="true">
+        <span className="summary__label">Answer</span>
+        <span className="summary__text">
+          <span className="spinner" aria-hidden="true" />
+          Writing a plain-language answer…
+        </span>
+      </div>
+    )
+  }
+  if (summary.error) {
+    return (
+      <div className="summary summary--error">
+        <span className="summary__label">Answer</span>
+        <span className="summary__text">Could not write a plain-language answer: {summary.error.message}</span>
+      </div>
+    )
+  }
+  return (
+    <div className="summary" aria-live="polite">
+      <span className="summary__label">Answer</span>
+      <p className="summary__text">{summary.text}</p>
+    </div>
+  )
+}
+
+function Completed({ response, summary }) {
   return (
     <div className="card card--result">
       <div className="card__head">
         <span className="badge badge--success">{response.message || 'Done'}</span>
         {response.resolved_question && <p className="card__lead">{response.resolved_question}</p>}
       </div>
+      <Summary summary={summary} />
       <Assumptions items={response.assumptions} />
       {response.sql && <SqlBlock sql={response.sql} />}
       {response.explanation && <p className="card__text">{response.explanation}</p>}
@@ -166,7 +197,7 @@ export default function AssistantMessage({ message, onAnswer, onDecide, busy }) 
     const r = message.response
     if (r.status === 'needs_clarification') body = <Clarification message={message} onAnswer={onAnswer} disabled={busy} />
     else if (r.status === 'needs_confirmation') body = <Confirmation message={message} onDecide={onDecide} disabled={busy} />
-    else if (r.status === 'completed') body = <Completed response={r} />
+    else if (r.status === 'completed') body = <Completed response={r} summary={message.summary} />
     else body = <Notice status={r.status} message={r.message} sql={r.status === 'error' ? r.sql : null} />
   }
 

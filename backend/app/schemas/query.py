@@ -43,3 +43,8 @@ class QueryResponse(BaseModel):
 
     # completed
     result: QueryResult | None = None
+
+
+class SummaryResponse(BaseModel):
+    session_id: str
+    summary: str

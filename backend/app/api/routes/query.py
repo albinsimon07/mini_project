@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 
 from app.api.deps import get_query_service
-from app.schemas.query import ClarifyRequest, ConfirmRequest, QueryRequest, QueryResponse
+from app.schemas.query import ClarifyRequest, ConfirmRequest, QueryRequest, QueryResponse, SummaryResponse
 from app.services.query_service import QueryService
 
 router = APIRouter(prefix="/api/query", tags=["query"])
@@ -31,6 +31,16 @@ def clarify(session_id: str, body: ClarifyRequest, service: Service):
 @router.post("/{session_id}/confirm", response_model=QueryResponse)
 def confirm(session_id: str, body: ConfirmRequest, service: Service):
     return service.confirm(session_id, body.approve)
+
+
+@router.post("/{session_id}/summary", response_model=SummaryResponse)
+def summarize(session_id: str, service: Service):
+    """Plain-English answer for a `completed` query, written from its results.
+
+    Call it right after receiving a completed response: the table can be shown at once
+    while this runs. The answer is cached per session.
+    """
+    return service.summarize(session_id)
 
 
 @router.get("/{session_id}", response_model=QueryResponse)

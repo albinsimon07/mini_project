@@ -11,14 +11,17 @@ from langgraph.types import Command
 
 from app.core.errors import InvalidSessionStateError, SessionNotFoundError
 from app.db.manager import ConnectionManager
-from app.schemas.query import QueryResponse, QueryResult
+from app.llm.service import LLMService
+from app.schemas.query import QueryResponse, QueryResult, SummaryResponse
 
 
 class QueryService:
-    def __init__(self, graph, connections: ConnectionManager):
+    def __init__(self, graph, connections: ConnectionManager, llm: LLMService):
         self._graph = graph
         self._connections = connections
+        self._llm = llm
         self._sessions: set[str] = set()
+        self._summaries: dict[str, str] = {}
 
     @staticmethod
     def _config(session_id: str) -> dict:
@@ -83,6 +86,26 @@ class QueryService:
             assumptions=state.get("assumptions", []),
             result=QueryResult(**result) if result else None,
         )
+
+    def summarize(self, session_id: str) -> SummaryResponse:
+        """A plain-language answer for a completed query, written from its results.
+
+        Kept separate from `ask` so the client can show the table immediately and fetch
+        this alongside, instead of waiting for an extra LLM call before seeing anything.
+        """
+        if session_id in self._summaries:
+            return SummaryResponse(session_id=session_id, summary=self._summaries[session_id])
+        state = self._snapshot(session_id).values
+        result = state.get("result")
+        if state.get("status") != "completed" or not result:
+            raise InvalidSessionStateError("Only a completed query with results can be summarized.")
+        summary = self._llm.summarize_result(
+            question=state.get("resolved_question") or state.get("question", ""),
+            sql=state.get("sql") or "",
+            result=result,
+        ).answer.strip()
+        self._summaries[session_id] = summary
+        return SummaryResponse(session_id=session_id, summary=summary)
 
     # ---- helpers -------------------------------------------------------------
 

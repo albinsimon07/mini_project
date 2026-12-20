@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import Settings
-from app.llm.schemas import ClarityAssessment, SQLDraft
+from app.llm.schemas import ClarityAssessment, ResultSummary, SQLDraft
 from app.main import create_app
 
 BACKEND = Path(__file__).resolve().parent.parent
@@ -28,6 +28,7 @@ class FakeLLM:
         self.sql: list[SQLDraft] = []
         self.clarity_calls: list[dict] = []
         self.sql_calls: list[dict] = []
+        self.summary_calls: list[dict] = []
 
     def queue_clear(self, resolved: str, assumptions: list[str] | None = None):
         self.clarity.append(
@@ -52,6 +53,10 @@ class FakeLLM:
     def generate_sql(self, **kwargs):
         self.sql_calls.append(kwargs)
         return self.sql.pop(0)
+
+    def summarize_result(self, **kwargs):
+        self.summary_calls.append(kwargs)
+        return ResultSummary(answer=f"Summary of {kwargs['result'].get('row_count', 0)} row(s).")
 
 
 @pytest.fixture

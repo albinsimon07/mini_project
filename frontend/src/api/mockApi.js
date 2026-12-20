@@ -484,3 +484,22 @@ export async function confirm(sessionId, approve) {
   })
   return session.last
 }
+
+/** Plain-language answer for a completed query. The real backend asks the LLM; this one is templated. */
+export async function summarize(sessionId) {
+  await latency()
+  const session = sessions.get(sessionId)
+  if (!session) throw new ApiError(`No query session with id '${sessionId}'.`, { code: 'session_not_found', status: 404 })
+  const r = session.last
+  if (r?.status !== 'completed' || !r.result) {
+    throw new ApiError('Only a completed query with results can be summarized.', { code: 'invalid_session_state', status: 409 })
+  }
+  const { columns, rows, row_count: count, affected_rows: affected } = r.result
+  const describe = (row) => columns.map((c, i) => `${c.replace(/_/g, ' ')} ${row[i]}`).join(', ')
+  let summary
+  if (affected != null) summary = `The change was applied: ${affected} row(s) were affected.`
+  else if (!count) summary = 'Nothing matched this question, so there are no results to show.'
+  else if (count === 1) summary = `There is one result: ${describe(rows[0])}.`
+  else summary = `There are ${count} results. The first one is ${describe(rows[0])}.`
+  return { session_id: sessionId, summary: `${summary} (Demo data: the real backend writes this answer with the LLM.)` }
+}

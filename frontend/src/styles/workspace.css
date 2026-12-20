@@ -2688,3 +2688,73 @@
     animation-duration: 0s;
   }
 }
+
+/* ---------- Offline banner (backend unreachable, using demo data) ---------- */
+.ws--banner {
+  grid-template-rows: 44px auto minmax(0, 1fr) 26px;
+}
+.ws__banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px 6px 16px;
+  background: var(--amber-soft);
+  border-bottom: 1px solid var(--amber-border);
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+.ws__banner > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.ws__banner-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--amber);
+}
+.ws__banner-note {
+  color: var(--text-dim);
+}
+
+/* ---------- Plain-language answer (arrives after the table) ---------- */
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--accent-border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+.summary__label {
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-strong);
+}
+.summary__text {
+  margin: 0;
+  font-size: var(--fs-base);
+  line-height: 1.6;
+  color: var(--text);
+}
+.summary--loading .summary__text {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+}
+.summary--error {
+  border-color: var(--border);
+  border-left-color: var(--muted);
+  background: var(--surface);
+}
+.summary--error .summary__text {
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+}

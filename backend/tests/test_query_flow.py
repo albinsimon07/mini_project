@@ -125,3 +125,35 @@ def test_wrong_session_state(client, connection_id, llm):
     sid = ask(client, connection_id, "how many customers")["session_id"]
     assert client.post(f"/api/query/{sid}/clarify", json={"answer": "x"}).status_code == 409
     assert client.post("/api/query/nope/confirm", json={"approve": True}).status_code == 404
+
+
+def test_summary_for_completed_query(client, connection_id, llm):
+    llm.queue_clear("List customers in Kochi")
+    llm.queue_sql("SELECT name FROM customers WHERE city = 'Kochi' ORDER BY name")
+    body = ask(client, connection_id, "customers in Kochi")
+    assert body["status"] == "completed"
+
+    resp = client.post(f"/api/query/{body['session_id']}/summary")
+    assert resp.status_code == 200, resp.text
+    assert resp.json() == {"session_id": body["session_id"], "summary": "Summary of 2 row(s)."}
+    call = llm.summary_calls[0]
+    assert call["question"] == "List customers in Kochi"
+    assert call["result"]["rows"] == [["Asha Nair"], ["John Thomas"]]
+
+    # Cached: a second request does not call the LLM again.
+    assert client.post(f"/api/query/{body['session_id']}/summary").status_code == 200
+    assert len(llm.summary_calls) == 1
+
+
+def test_summary_rejected_for_unfinished_query(client, connection_id, llm):
+    llm.queue_unclear("Which metric?")
+    body = ask(client, connection_id, "best products")
+    resp = client.post(f"/api/query/{body['session_id']}/summary")
+    assert resp.status_code == 409
+    assert resp.json()["error"]["code"] == "invalid_session_state"
+    assert llm.summary_calls == []
+
+
+def test_summary_unknown_session(client):
+    resp = client.post("/api/query/nope/summary")
+    assert resp.status_code == 404

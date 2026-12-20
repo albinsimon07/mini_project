@@ -1,5 +1,7 @@
 """Prompt text. Kept static so it can be prompt-cached; per-request data goes in messages."""
 
+import json
+
 CLARITY_SYSTEM = """\
 You are the clarity engine of a natural-language-to-SQL system. You decide whether a \
 user's request can be turned into SQL against the database schema provided, before any \
@@ -50,6 +52,40 @@ syntax unless the user asked for everything.
 - If you are given a previous attempt and the error it caused, fix the cause of the error.
 """
 
+SUMMARY_SYSTEM = """\
+You explain database query results to a non-technical person.
+
+You are given the user's question, the SQL that was run, and its results. Write a short, \
+direct answer in plain English:
+- Answer the question first, using the real values from the results (names, numbers, \
+totals, dates). Mention the most important rows; do not list every row of a long result.
+- Use only what is in the results. Never invent values or guess at data that is not shown.
+- If the results are empty, say plainly that nothing matched.
+- If the results were cut off, say the answer is based on the rows shown.
+- For a data change, say what changed and how many rows were affected.
+- No SQL, no table or column names unless they are the natural words for the thing, no \
+markdown, no preamble like "Based on the results".
+"""
+
 
 def schema_block(dialect_label: str, schema_text: str) -> str:
     return f"Database dialect: {dialect_label}\n\nSchema:\n{schema_text}"
+
+
+SUMMARY_MAX_ROWS = 50
+
+
+def summary_request(question: str, sql: str, result: dict) -> str:
+    """The results as compact text for the summary prompt (capped, so big results stay cheap)."""
+    if result.get("affected_rows") is not None:
+        data = f"Rows affected: {result['affected_rows']}"
+    else:
+        rows = result.get("rows") or []
+        shown = rows[:SUMMARY_MAX_ROWS]
+        data = (
+            f"Columns: {json.dumps(result.get('columns') or [])}\n"
+            f"Rows ({len(shown)} shown of {result.get('row_count', len(rows))}"
+            f"{', result was truncated' if result.get('truncated') or len(rows) > len(shown) else ''}):\n"
+            + "\n".join(json.dumps(r, default=str) for r in shown)
+        )
+    return f"Question: {question}\n\nSQL:\n{sql}\n\nResults:\n{data}"

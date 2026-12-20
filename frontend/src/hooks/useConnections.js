@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../api/client'
+import { useApiMode } from './useApiMode'
 
 /** Database connections, the selected one, and its schema. */
 export function useConnections() {
+  const mode = useApiMode()
   const [connections, setConnections] = useState([])
   const [supported, setSupported] = useState([])
   const [chosenId, setChosenId] = useState(null)
@@ -16,20 +18,25 @@ export function useConnections() {
   // Fall back to the first connection when nothing (or a removed one) is chosen.
   const selectedId = connections.some((c) => c.id === chosenId) ? chosenId : (connections[0]?.id ?? null)
 
+  // Load (and reload whenever the app switches between the real backend and mock data,
+  // since connection ids from one are unknown to the other).
   useEffect(() => {
     let alive = true
     Promise.all([api.listConnections(), api.getSupportedDatabases()])
       .then(([conns, dbs]) => {
         if (!alive) return
+        setLoadError(null)
         setConnections(conns)
         setSupported(dbs)
+        setSchemas({})
+        openedHere.current.forEach((id) => conns.some((c) => c.id === id) || openedHere.current.delete(id))
       })
       .catch((err) => alive && setLoadError(err))
       .finally(() => alive && setLoading(false))
     return () => {
       alive = false
     }
-  }, [])
+  }, [mode])
 
   useEffect(() => {
     const release = () => api.releaseConnections([...openedHere.current])

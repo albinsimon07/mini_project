@@ -1,9 +1,11 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { retryBackend } from '../api/client'
 import ChatPanel from '../components/workspace/ChatPanel'
 import ConnectDialog from '../components/workspace/ConnectDialog'
 import Sidebar from '../components/workspace/Sidebar'
 import Button from '../components/ui/Button'
 import Logo from '../components/ui/Logo'
+import { useApiMode } from '../hooks/useApiMode'
 import { useChat } from '../hooks/useChat'
 import { useConnections } from '../hooks/useConnections'
 import '../styles/workspace.css'
@@ -15,11 +17,32 @@ export default function WorkspacePage() {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
+  const mode = useApiMode()
+  const [retrying, setRetrying] = useState(false)
+  const [retryFailed, setRetryFailed] = useState(false)
+
+  // Switching between the backend and mock data invalidates the chat's sessions: start fresh.
+  const clearChat = chat.clear
+  const firstMode = useRef(mode)
+  useEffect(() => {
+    if (mode === firstMode.current) return
+    firstMode.current = mode
+    clearChat()
+  }, [mode, clearChat])
+
+  const retry = async () => {
+    setRetrying(true)
+    setRetryFailed(false)
+    const ok = await retryBackend()
+    setRetrying(false)
+    setRetryFailed(!ok)
+  }
+
   const closeDialog = useCallback(() => setDialogOpen(false), [])
   const closeSidebar = useCallback(() => setSidebarOpen(false), [])
 
   return (
-    <div className="ws">
+    <div className={`ws ${mode === 'fallback' ? 'ws--banner' : ''}`}>
       <header className="ws__header">
         <button type="button" className="ws__menu" onClick={() => setSidebarOpen(true)} aria-label="Open databases panel">
           <span aria-hidden="true" />
@@ -48,6 +71,19 @@ export default function WorkspacePage() {
           )}
         </div>
       </header>
+
+      {mode === 'fallback' && (
+        <div className="ws__banner" role="status">
+          <span className="ws__banner-dot" aria-hidden="true" />
+          <span>
+            <strong>Backend offline.</strong> Showing demo data, so nothing here touches a real database.
+            {retryFailed && <span className="ws__banner-note"> Still unreachable.</span>}
+          </span>
+          <Button size="sm" onClick={retry} disabled={retrying}>
+            {retrying ? 'Checking' : 'Retry backend'}
+          </Button>
+        </div>
+      )}
 
       <div className="ws__body">
         <Sidebar
@@ -86,6 +122,7 @@ export default function WorkspacePage() {
           {db.loading ? 'Loading' : db.selected ? 'Connected' : 'No connection'}
         </span>
         {db.selected && <span className="ws__status-item">{db.selected.dialect_label}</span>}
+        {mode !== 'live' && <span className="ws__status-item">Demo data</span>}
         {db.schema?.tables && <span className="ws__status-item hide-sm">{db.schema.tables.length} tables</span>}
         <span className="ws__status-item ws__status-item--end">Read-only. Changes need your approval.</span>
         {chat.busy && (

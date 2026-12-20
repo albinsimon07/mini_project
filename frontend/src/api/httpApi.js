@@ -1,4 +1,4 @@
-/** Real backend client. Not used while VITE_USE_MOCK is unset (see client.js). */
+/** Real backend client. Used when VITE_USE_MOCK=false and the backend is reachable (see client.js). */
 import { ApiError } from './errors'
 
 const BASE_URL = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
@@ -50,3 +50,6 @@ export const clarify = (sessionId, answer) =>
   request(`/api/query/${sessionId}/clarify`, { method: 'POST', body: { answer } })
 export const confirm = (sessionId, approve) =>
   request(`/api/query/${sessionId}/confirm`, { method: 'POST', body: { approve } })
+export const summarize = (sessionId) => request(`/api/query/${sessionId}/summary`, { method: 'POST' })
+
+export const checkHealth = () => request('/health')

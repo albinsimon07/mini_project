@@ -13,7 +13,7 @@ from pydantic import BaseModel
 from app.core.config import Settings
 from app.core.errors import LLMError, LLMNotConfiguredError
 from app.llm import prompts
-from app.llm.schemas import ClarityAssessment, SQLDraft
+from app.llm.schemas import ClarityAssessment, ResultSummary, SQLDraft
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -33,6 +33,8 @@ class LLMService(Protocol):
     def generate_sql(
         self, *, question: str, schema_text: str, dialect_label: str, previous_attempts: list[dict]
     ) -> SQLDraft: ...
+
+    def summarize_result(self, *, question: str, sql: str, result: dict) -> ResultSummary: ...
 
 
 class _KeyFailed(Exception):
@@ -89,7 +91,7 @@ class GeminiLLMService:
             for m in messages
         ]
         config = genai_types.GenerateContentConfig(
-            system_instruction=f"{system}\n\n{schema}",
+            system_instruction=f"{system}\n\n{schema}" if schema else system,
             max_output_tokens=self._settings.llm_max_tokens,
             response_mime_type="application/json",
             response_schema=output,
@@ -198,4 +200,12 @@ class GeminiLLMService:
             schema=prompts.schema_block(dialect_label, schema_text),
             messages=[{"role": "user", "content": content}],
             output=SQLDraft,
+        )
+
+    def summarize_result(self, *, question: str, sql: str, result: dict) -> ResultSummary:
+        return self._call(
+            system=prompts.SUMMARY_SYSTEM,
+            schema="",
+            messages=[{"role": "user", "content": prompts.summary_request(question, sql, result)}],
+            output=ResultSummary,
         )

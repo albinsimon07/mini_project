@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { USE_MOCK } from '../../api/client'
+import { useApiMode } from '../../hooks/useApiMode'
 import Button from '../ui/Button'
 
 const DEFAULT_PORTS = { postgresql: 5432, mysql: 3306, mariadb: 3306, mssql: 1433, oracle: 1521 }
@@ -37,6 +37,7 @@ const EMPTY_FORM = { name: '', url: '', host: 'localhost', port: '', username: '
  *  - other databases: a connection URL
  */
 export default function ConnectDialog({ supported, onConnect, onClose }) {
+  const mode = useApiMode()
   const [dialect, setDialect] = useState('mysql')
   const [form, setForm] = useState(EMPTY_FORM)
   const [showPassword, setShowPassword] = useState(false)
@@ -220,7 +221,7 @@ export default function ConnectDialog({ supported, onConnect, onClose }) {
             )}
           </div>
 
-          {kind === 'url' && USE_MOCK && (
+          {kind === 'url' && mode !== 'live' && (
             <div className="examples">
               <span>Demo URLs:</span>
               {EXAMPLES.map((ex) => (

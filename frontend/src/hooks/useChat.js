@@ -10,7 +10,9 @@ const uid = () => `m${Date.now().toString(36)}${(counter++).toString(36)}`
  * Message shapes:
  *   { id, role: 'user', text }
  *   { id, role: 'assistant', pending: true, phase: 'ask' | 'clarify' | 'confirm' }
- *   { id, role: 'assistant', response }            // backend QueryResponse
+ *   { id, role: 'assistant', response, summary? }  // backend QueryResponse
+ *     summary: { loading: true } | { text } | { error }  plain-language answer, fetched
+ *     after a completed result so the table shows without waiting for it
  *   { id, role: 'assistant', error }               // ApiError
  * Clarification / confirmation messages also get `answered: true` or
  * `decision: 'approved' | 'cancelled'` once the user has acted on them.
@@ -43,7 +45,22 @@ export function useChat(connectionId) {
       ])
       try {
         const response = await call()
-        update((msgs) => msgs.map((m) => (m.id === pendingId ? { id: pendingId, role: 'assistant', response } : m)))
+        const wantsSummary = response.status === 'completed' && response.result
+        update((msgs) =>
+          msgs.map((m) =>
+            m.id === pendingId
+              ? { id: pendingId, role: 'assistant', response, ...(wantsSummary && { summary: { loading: true } }) }
+              : m,
+          ),
+        )
+        if (wantsSummary) {
+          // Not awaited: the table is already on screen and the chat is free while this runs.
+          const setSummary = (summary) => update((msgs) => msgs.map((m) => (m.id === pendingId ? { ...m, summary } : m)))
+          api
+            .summarize(response.session_id)
+            .then((s) => setSummary({ text: s.summary }))
+            .catch((error) => setSummary({ error }))
+        }
       } catch (error) {
         update((msgs) => msgs.map((m) => (m.id === pendingId ? { id: pendingId, role: 'assistant', error } : m)))
       } finally {

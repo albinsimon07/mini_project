@@ -30,6 +30,17 @@ class ClarityAssessment(BaseModel):
     )
 
 
+class ResultSummary(BaseModel):
+    """A plain-language answer to the user's question, written from the query's actual results."""
+
+    answer: str = Field(
+        description=(
+            "1-3 short sentences that directly answer the question in plain English, using the "
+            "actual values from the results (names, numbers, totals). No SQL, no table or column jargon."
+        )
+    )
+
+
 class SQLDraft(BaseModel):
     sql: str = Field(description="Exactly one SQL statement in the target dialect, without a trailing semicolon.")
     explanation: str = Field(description="A short plain-English explanation of what the query does.")
