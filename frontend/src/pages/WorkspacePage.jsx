@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { retryBackend } from '../api/client'
+import { getFallbackReason, retryBackend } from '../api/client'
 import ChatPanel from '../components/workspace/ChatPanel'
 import ConnectDialog from '../components/workspace/ConnectDialog'
 import Sidebar from '../components/workspace/Sidebar'
@@ -76,11 +76,19 @@ export default function WorkspacePage() {
         <div className="ws__banner" role="status">
           <span className="ws__banner-dot" aria-hidden="true" />
           <span>
-            <strong>Backend offline.</strong> Showing demo data, so nothing here touches a real database.
-            {retryFailed && <span className="ws__banner-note"> Still unreachable.</span>}
+            {getFallbackReason() === 'gemini' ? (
+              <>
+                <strong>Gemini request failed.</strong> Switched to sample demo data; results do not use your connected database.
+              </>
+            ) : (
+              <>
+                <strong>Backend offline.</strong> Showing demo data, so nothing here touches a real database.
+                {retryFailed && <span className="ws__banner-note"> Still unreachable.</span>}
+              </>
+            )}
           </span>
           <Button size="sm" onClick={retry} disabled={retrying}>
-            {retrying ? 'Checking' : 'Retry backend'}
+            {retrying ? 'Checking' : getFallbackReason() === 'gemini' ? 'Return to live mode' : 'Retry backend'}
           </Button>
         </div>
       )}
