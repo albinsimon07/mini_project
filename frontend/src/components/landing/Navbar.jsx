@@ -27,7 +27,7 @@ export default function Navbar({ slides, index, go }) {
       </nav>
 
       <a className="lp-btn lp-btn--ink lp-btn--sm lp-nav__cta" href="#/app">
-        Open workspace
+        Get started
       </a>
     </header>
   )

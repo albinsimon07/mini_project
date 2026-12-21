@@ -208,7 +208,7 @@ export default function Hero({ active }) {
           </p>
           <div className="lp-actions">
             <a className="lp-btn lp-btn--ink" href="#/app">
-              Open workspace
+              Get started
             </a>
             <a className="lp-btn lp-btn--line" href="#how-it-works">
               See how it works

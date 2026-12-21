@@ -99,7 +99,7 @@ export default function Start({ active }) {
           </ol>
           <div className="lp-start__go">
             <a className="lp-btn lp-btn--mark lp-btn--xl" href="#/app">
-              Open workspace
+              Get started
             </a>
             <span className="lp-start__key">
               or press <kbd>Enter</kbd>
