@@ -1,4 +1,6 @@
-export default function Navbar({ slides, index, go }) {
+import ThemeToggle from '../ui/ThemeToggle'
+
+export default function Navbar({ slides, index, go, theme, onToggleTheme }) {
   return (
     <header className="lp-nav">
       <a
@@ -26,9 +28,12 @@ export default function Navbar({ slides, index, go }) {
         ))}
       </nav>
 
-      <a className="lp-btn lp-btn--ink lp-btn--sm lp-nav__cta" href="#/app">
-        Get started
-      </a>
+      <div className="lp-nav__actions">
+        <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+        <a className="lp-btn lp-btn--ink lp-btn--sm lp-nav__cta" href="#/app">
+          Get started
+        </a>
+      </div>
     </header>
   )
 }

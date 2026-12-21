@@ -137,9 +137,10 @@ Run the tests (no API key needed, the LLM is faked): `python -m pytest`
 ```bash
 cd frontend
 npm install
-echo VITE_USE_MOCK=false > .env      # use the real backend
 npm run dev
 ```
+
+The frontend uses the real backend by default. To use demo data instead, set `VITE_USE_MOCK=true` in `frontend/.env`.
 
 - `http://localhost:5173/` – landing page
 - `http://localhost:5173/#/app` – the workspace (connections, schema explorer, chat)
@@ -169,11 +170,11 @@ The frontend talks to the backend through `src/api/client.js`, which has three m
 
 | Mode | When | What you see |
 | --- | --- | --- |
-| **live** | `VITE_USE_MOCK=false` and the backend answers | real databases, real Gemini answers |
-| **fallback** | `VITE_USE_MOCK=false` but the backend can't be reached | switches to built-in demo data, shows a *"Backend offline"* banner with a **Retry backend** button; once the backend is back, Retry switches to live data without a page reload |
-| **mock** | `VITE_USE_MOCK` unset or `true` | demo data only, no backend needed |
+| **live** | `VITE_USE_MOCK` unset or `false` and the backend answers | real databases, real Gemini answers |
+| **fallback** | `VITE_USE_MOCK` unset or `false` and the backend is unreachable or Gemini fails | switches to built-in demo data with a clear banner; a failed new question is retried against the sample database, never your connected database |
+| **mock** | `VITE_USE_MOCK=true` | demo data only, no backend needed |
 
-The demo data (`src/api/mockApi.js`) returns exactly the backend's response shapes, so every state (results, charts, clarifications, confirmations, rejections, connection errors) can be tried without a backend. Only a *network* failure triggers the fallback; real errors such as a wrong password are still shown as errors.
+The demo data (`src/api/mockApi.js`) returns exactly the backend's response shapes, so every state (results, charts, clarifications, confirmations, rejections, connection errors) can be tried without a backend. Network errors and Gemini failures trigger the fallback; other errors, such as a wrong database password, are still shown as errors.
 
 ---
 

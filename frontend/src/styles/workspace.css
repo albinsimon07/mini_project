@@ -1630,6 +1630,49 @@
   font-weight: 600;
 }
 
+.ws[data-theme='dark'] {
+  --bg: #111827;
+  --bg-elev: #172033;
+  --surface: #1f2937;
+  --surface-2: #182233;
+  --surface-3: #263244;
+  --border: #374151;
+  --border-subtle: #30394a;
+  --border-strong: #94a3b8;
+
+  --text: #edf2f7;
+  --text-dim: #cbd5e1;
+  --muted: #94a3b8;
+  --ink: #edf2f7;
+  --ink-hover: #ffffff;
+
+  --accent: #ffd84a;
+  --accent-strong: #e7c13d;
+  --accent-soft: #3a3523;
+  --accent-border: #786a35;
+  --accent-ring: rgba(255, 216, 74, 0.35);
+
+  --danger: #f19b8f;
+  --danger-soft: #412a2a;
+  --danger-border: #754641;
+  --success: #86c7a4;
+  --success-soft: #263a31;
+  --success-border: #4f7563;
+
+  --code-bg: #0d1320;
+  --code-bg-2: #172033;
+  --code-border: #374151;
+  --code-text: #edf2f7;
+  --code-muted: #94a3b8;
+  --shadow-md: 4px 4px 0 #070a11;
+  --shadow-lg: 8px 8px 0 #070a11;
+}
+
+.ws[data-theme='dark'] .ws__header {
+  background: #0d1320;
+  border-bottom: 1px solid #374151;
+}
+
 /* ---------- Brand ---------- */
 .ws .logo {
   gap: 10px;

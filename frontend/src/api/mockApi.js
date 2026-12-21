@@ -40,6 +40,11 @@ const sampleConnection = {
 }
 connections.set(sampleConnection.id, sampleConnection)
 
+export function useDemoConnection(id) {
+  connections.clear()
+  connections.set(id, { ...sampleConnection, id })
+}
+
 function hidePassword(url) {
   return url.replace(/(\/\/[^:/@]+:)[^@]*@/, '$1***@')
 }

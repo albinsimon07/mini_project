@@ -367,10 +367,16 @@
   background: var(--ink);
 }
 .lp-nav__cta {
-  margin-left: auto;
+  margin-left: 0;
 }
 .lp-nav__tabs + .lp-nav__cta {
   margin-left: 0;
+}
+.lp-nav__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
 }
 
 /* =========================================================
@@ -1318,6 +1324,74 @@ button.lp-chip:hover {
 }
 .lp[data-theme='navy'] .lp-controls .lp-btn--line:hover {
   background: var(--term-bar);
+}
+
+/* User-selected dark/light mode. Slide palettes (paper/yellow/navy) remain distinct;
+   dark mode gives the neutral paper slides a dark surface. */
+.lp[data-user-theme='dark'] {
+  --paper: #111827;
+  --surface: #1f2937;
+  --surface-2: #111827;
+  --ink-2: #cbd5e1;
+  --muted: #94a3b8;
+  --rule: #374151;
+  --rule-soft: #1f2937;
+}
+
+.lp[data-user-theme='dark'][data-theme='paper'] .lp-nav,
+.lp[data-user-theme='dark'] .lp-slide--paper {
+  color: #e5e7eb;
+}
+
+.lp[data-user-theme='dark'][data-theme='paper'] .lp-brand,
+.lp[data-user-theme='dark'][data-theme='paper'] .lp-nav__tabs button {
+  color: #e5e7eb;
+}
+
+.lp[data-user-theme='dark'][data-theme='paper'] .lp-nav__tabs button:hover {
+  background: #1f2937;
+  color: #fff;
+}
+
+.lp[data-user-theme='dark'] .lp-slide--paper {
+  background: #111827;
+  color: #e5e7eb;
+}
+
+.lp[data-user-theme='dark'] .lp-slide--yellow {
+  background: #302919;
+  color: #f8f4e8;
+  --ink: #f8f4e8;
+  --ink-2: #d6d2c6;
+  --rule: #625941;
+}
+
+.lp[data-user-theme='dark'] .lp-slide--navy {
+  background: #090d16;
+}
+
+.lp[data-user-theme='dark'][data-theme='yellow'] .lp-nav,
+.lp[data-user-theme='dark'][data-theme='yellow'] .lp-controls {
+  background: #302919;
+  border-color: #625941;
+  color: #f8f4e8;
+}
+
+.lp[data-user-theme='dark'][data-theme='yellow'] .lp-brand,
+.lp[data-user-theme='dark'][data-theme='yellow'] .lp-nav__tabs button,
+.lp[data-user-theme='dark'][data-theme='yellow'] .lp-controls {
+  color: #f8f4e8;
+}
+
+.lp[data-user-theme='dark'][data-theme='yellow'] .lp-nav__tabs button:hover {
+  background: #463d29;
+  color: #fff;
+}
+
+.lp[data-user-theme='dark'][data-theme='navy'] .lp-nav,
+.lp[data-user-theme='dark'][data-theme='navy'] .lp-controls {
+  background: #090d16;
+  border-color: #263044;
 }
 
 /* =========================================================

@@ -46,7 +46,7 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
  * then the rows clear to reveal it. Tabs, the bottom controls, arrow keys, swipes and the
  * mouse wheel all move the deck; the URL hash follows the slide without touching #/app.
  */
-export default function LandingPage() {
+export default function LandingPage({ theme: appTheme, onToggleTheme }) {
   const [index, setIndex] = useState(slideFromHash)
   const [wipeLabel, setWipeLabel] = useState('')
   const [boot, setBoot] = useState(shouldBoot) // overlay mounted
@@ -233,8 +233,8 @@ export default function LandingPage() {
   const theme = SLIDES[index].theme
 
   return (
-    <div className="lp" data-theme={theme} ref={deckRef} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-      <Navbar slides={SLIDES} index={index} go={go} />
+    <div className="lp" data-theme={theme} data-user-theme={appTheme} ref={deckRef} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <Navbar slides={SLIDES} index={index} go={go} theme={appTheme} onToggleTheme={onToggleTheme} />
 
       <main className="lp-viewport" aria-roledescription="carousel" aria-label="Query Convertor">
         <div className="lp-track" style={{ '--i': index }}>
