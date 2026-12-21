@@ -5,12 +5,13 @@ import ConnectDialog from '../components/workspace/ConnectDialog'
 import Sidebar from '../components/workspace/Sidebar'
 import Button from '../components/ui/Button'
 import Logo from '../components/ui/Logo'
+import ThemeToggle from '../components/ui/ThemeToggle'
 import { useApiMode } from '../hooks/useApiMode'
 import { useChat } from '../hooks/useChat'
 import { useConnections } from '../hooks/useConnections'
 import '../styles/workspace.css'
 
-export default function WorkspacePage() {
+export default function WorkspacePage({ theme, onToggleTheme }) {
   const db = useConnections()
   const chat = useChat(db.selectedId)
   const [draft, setDraft] = useState('')
@@ -42,7 +43,7 @@ export default function WorkspacePage() {
   const closeSidebar = useCallback(() => setSidebarOpen(false), [])
 
   return (
-    <div className={`ws ${mode === 'fallback' ? 'ws--banner' : ''}`}>
+    <div className={`ws ${mode === 'fallback' ? 'ws--banner' : ''}`} data-theme={theme}>
       <header className="ws__header">
         <button type="button" className="ws__menu" onClick={() => setSidebarOpen(true)} aria-label="Open databases panel">
           <span aria-hidden="true" />
@@ -64,6 +65,7 @@ export default function WorkspacePage() {
         )}
 
         <div className="ws__actions">
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           {chat.messages.length > 0 && (
             <Button size="sm" onClick={chat.clear} disabled={chat.busy}>
               New session

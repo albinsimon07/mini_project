@@ -261,3 +261,41 @@
 .sql__op {
   color: var(--code-op);
 }
+/* Shared light/dark theme control */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: 600 0.75rem/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: var(--surface-2);
+  border-color: var(--muted);
+}
+
+.theme-toggle__icon {
+  width: 14px;
+  font-size: 15px;
+  line-height: 1;
+  text-align: center;
+}
+
+.lp-nav__actions .theme-toggle {
+  border-color: var(--rule);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.lp[data-user-theme='dark'][data-theme='paper'] .lp-nav__actions .theme-toggle {
+  border-color: #4b5563;
+  background: #1f2937;
+  color: #eef2ff;
+}
