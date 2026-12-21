@@ -1398,6 +1398,54 @@ button.lp-chip:hover {
    Slide change: a result set fills the screen row by row,
    then clears to reveal the next slide.
    ========================================================= */
+.lp[data-user-theme='dark'] .lp-btn--line,
+.lp[data-user-theme='dark'] .lp-controls .lp-btn--line {
+  border-color: #64748b;
+  background: #1f2937;
+  color: #e5e7eb;
+}
+.lp[data-user-theme='dark'] .lp-btn--line:hover:not(:disabled),
+.lp[data-user-theme='dark'] .lp-controls .lp-btn--line:hover:not(:disabled) {
+  background: #374151;
+}
+.lp[data-user-theme='dark'] .lp-nav__actions .theme-toggle {
+  border-color: #4b5563;
+  background: #1f2937;
+  color: #eef2ff;
+}
+.lp[data-user-theme='dark'] .lp-hero__dbs strong {
+  color: #e5e7eb;
+}
+.lp[data-user-theme='dark'] .lp-hero__team li {
+  border-color: #4b5563;
+  background: #1f2937;
+  color: #e5e7eb;
+}
+.lp[data-user-theme='dark'] .lp-controls {
+  color: #e5e7eb;
+}
+.lp[data-user-theme='dark'] .lp-controls__dots .is-on span {
+  background: var(--mark);
+}
+.lp[data-user-theme='dark'] .lp-controls .lp-btn--ink {
+  border-color: var(--mark);
+  background: var(--mark);
+  color: #16203a;
+}
+.lp[data-user-theme='dark'] .lp-feat__row.is-on,
+.lp[data-user-theme='dark'] .lp-seg button.is-on {
+  background: #16203a;
+  color: #f8f4e8;
+}
+.lp[data-user-theme='dark'] .lp-metro__train,
+.lp[data-user-theme='dark'] .lp-gate__stamp.is-hold {
+  border-color: #16203a;
+  color: #16203a;
+}
+.lp[data-user-theme='dark'] .lp-metro__train::after {
+  border-color: #16203a;
+}
+
 .lp-wipe {
   position: absolute;
   inset: 0;
@@ -1506,6 +1554,8 @@ button.lp-chip:hover {
   align-items: flex-end;
   gap: 8px;
   padding: 24px 28px 0 12px;
+  --muted: #667086;
+  color: #16203a;
 }
 .lp-typist.lp-w2s__person {
   flex: none;

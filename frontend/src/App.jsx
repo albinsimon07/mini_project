@@ -5,7 +5,7 @@ import LandingPage from './pages/LandingPage'
 import WorkspacePage from './pages/WorkspacePage'
 import LoadingScreen from './components/LoadingScreen'
 
-function WorkspaceEntry() {
+function WorkspaceEntry({ theme, onToggleTheme }) {
   const [workspaceReady, setWorkspaceReady] = useState(false)
 
   useEffect(() => {
@@ -13,7 +13,7 @@ function WorkspaceEntry() {
     return () => window.clearTimeout(timer)
   }, [])
 
-  return workspaceReady ? <WorkspacePage /> : <LoadingScreen />
+  return workspaceReady ? <WorkspacePage theme={theme} onToggleTheme={onToggleTheme} /> : <LoadingScreen theme={theme} />
 }
 
 export default function App() {
@@ -25,8 +25,9 @@ export default function App() {
     if (route === 'app') window.scrollTo(0, 0)
   }, [route])
 
-  return route === 'app' ? <WorkspaceEntry /> : <LandingPage />
-  return route === 'app'
-    ? <WorkspacePage theme={theme} onToggleTheme={toggleTheme} />
-    : <LandingPage theme={theme} onToggleTheme={toggleTheme} />
+  return route === 'app' ? (
+    <WorkspaceEntry theme={theme} onToggleTheme={toggleTheme} />
+  ) : (
+    <LandingPage theme={theme} onToggleTheme={toggleTheme} />
+  )
 }

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import Logo from './ui/Logo'
 import '../styles/loading.css'
 
-export default function LoadingScreen() {
+export default function LoadingScreen({ theme = 'light' }) {
   const [progress, setProgress] = useState(0)
 
   useEffect(() => {
@@ -14,7 +14,7 @@ export default function LoadingScreen() {
   }, [])
 
   return (
-    <main className="loading-screen" role="status" aria-label="Loading workspace">
+    <main className="loading-screen" data-theme={theme} role="status" aria-label="Loading workspace">
       <div className="loading-screen__content">
         <Logo />
         <div className="loading-screen__progress">
