@@ -134,7 +134,6 @@ export default function WorkspacePage({ theme, onToggleTheme }) {
         {db.selected && <span className="ws__status-item">{db.selected.dialect_label}</span>}
         {mode !== 'live' && <span className="ws__status-item">Demo data</span>}
         {db.schema?.tables && <span className="ws__status-item hide-sm">{db.schema.tables.length} tables</span>}
-        <span className="ws__status-item ws__status-item--end">Read-only. Changes need your approval.</span>
         {chat.busy && (
           <span className="ws__status-item">
             <span className="spinner" aria-hidden="true" />

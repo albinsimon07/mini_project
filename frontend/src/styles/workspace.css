@@ -168,10 +168,6 @@
 .ws__status-item.is-live .dot {
   color: var(--success);
 }
-.ws__status-item--end {
-  margin-left: auto;
-  border-left: 1px solid var(--border-subtle);
-}
 .ws__status-item .spinner {
   width: 9px;
   height: 9px;
@@ -1501,9 +1497,6 @@
   .ws__current-meta {
     display: none;
   }
-  .ws__status-item--end {
-    display: none;
-  }
   .chat__inner {
     padding: 20px 14px 24px;
   }
@@ -1890,9 +1883,6 @@
 }
 .ws .ws__status-item {
   border-right-color: #2c3756;
-}
-.ws .ws__status-item--end {
-  border-left-color: #2c3756;
 }
 .ws .ws__status-item.is-live {
   color: #e4e8f1;
