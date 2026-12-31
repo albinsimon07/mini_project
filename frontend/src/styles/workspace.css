@@ -1875,6 +1875,7 @@
 
 /* ---------- Status bar: navy, like the header ---------- */
 .ws .ws__status {
+  position: relative;
   padding: 0 12px;
   background: var(--ink);
   border-top: 0;
@@ -1889,6 +1890,37 @@
 }
 .ws .ws__status-item.is-live .dot {
   color: #2fb57a;
+}
+.ws .ws__status-brand {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0;
+  transform: translateX(-50%);
+  color: #fff;
+}
+.ws .ws__status-brand-mark {
+  display: inline-grid;
+  width: 18px;
+  gap: 2px;
+  margin-right: 8px;
+}
+.ws .ws__status-brand-mark span {
+  height: 3px;
+  border-radius: 1px;
+  background: currentColor;
+}
+.ws .ws__status-brand-mark span:nth-child(2) {
+  background: var(--mark);
+}
+.ws .ws__status-brand-name {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
 /* ---------- Conversation ---------- */

@@ -127,13 +127,18 @@ export default function WorkspacePage({ theme, onToggleTheme }) {
       </div>
 
       <footer className="ws__status" aria-label="Status">
+        <span className="ws__status-brand">
+          <span className="ws__status-brand-mark" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
+          <span className="ws__status-brand-name">Query Convertor</span>
+        </span>
         <span className={`ws__status-item ${db.selected ? 'is-live' : ''}`}>
           <span className="dot" aria-hidden="true" />
           {db.loading ? 'Loading' : db.selected ? 'Connected' : 'No connection'}
         </span>
-        {db.selected && <span className="ws__status-item">{db.selected.dialect_label}</span>}
-        {mode !== 'live' && <span className="ws__status-item">Demo data</span>}
-        {db.schema?.tables && <span className="ws__status-item hide-sm">{db.schema.tables.length} tables</span>}
         {chat.busy && (
           <span className="ws__status-item">
             <span className="spinner" aria-hidden="true" />
